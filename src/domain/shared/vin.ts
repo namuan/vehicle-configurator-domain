@@ -100,6 +100,10 @@ export class VIN {
 export function computeCheckDigit(vin: string): string {
   let sum = 0;
   for (let i = 0; i < VIN_LENGTH; i++) {
+    // i is bounded by VIN_LENGTH (17) — the same length as WEIGHTS and the
+    // charset-validated VIN — so both indexes are always defined. The `!`
+    // (not `??`) keeps the branch coverage gate at 100%: a `??` fallback here
+    // is an unreachable branch that the coverage tool counts against us.
     sum += WEIGHTS[i]! * (TRANSLITERATION[vin[i]!] ?? 0);
   }
   const mod = sum % 11;

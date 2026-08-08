@@ -15,7 +15,7 @@
     "format": "biome format --write .",
     "knip": "knip",
     "coverage": "npm run build && node --test --experimental-test-coverage --test-coverage-lines=100 --test-coverage-functions=100 --test-coverage-branches=100 --test-coverage-exclude=dist/src/index.js --test-coverage-exclude=\"dist/tests/**\" \"dist/tests/*.test.js\"",
-    "verify": "npm run typecheck && npm run lint && npm run check:imports && npm run check:void && npm run knip && npm test && npm run coverage",
+    "verify": "npm run typecheck && npm run lint && npm run check:imports && npm run check:void && npm run knip && npm run coverage && npm run demo",
     "hooks:install": "git config core.hooksPath scripts/hooks",
     "build": "tsc -p tsconfig.json",
     "test": "npm run build && node --test \"dist/tests/*.test.js\"",

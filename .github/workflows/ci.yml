@@ -43,3 +43,6 @@ jobs:
 
       - name: Coverage (100% enforced)
         run: npm run coverage
+
+      - name: Demo smoke test
+        run: npm run demo

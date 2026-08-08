@@ -1,6 +1,10 @@
 # Dependencies
 node_modules/
 
+# Lockfile is intentionally committed (CI runs `npm ci`); the negation keeps it
+# tracked even though a global gitignore excludes package-lock.json files.
+!package-lock.json
+
 # Build output
 dist/
 *.tsbuildinfo

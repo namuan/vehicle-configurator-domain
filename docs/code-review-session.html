@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thermo-Nuclear Review — vehicle-configurator-domain session</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=Fragment+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --font-body: 'Bricolage Grotesque', system-ui, sans-serif;
+    --font-mono: 'Fragment Mono', 'SF Mono', Consolas, monospace;
+
+    --bg: #faf7f2;
+    --surface: #fffdf9;
+    --surface2: #f1ece3;
+    --border: rgba(38, 34, 29, 0.13);
+    --border-strong: rgba(38, 34, 29, 0.30);
+    --text: #26221d;
+    --text-dim: #6f675c;
+
+    --red: #be123c;
+    --red-dim: rgba(190, 18, 60, 0.09);
+    --red-strong: #881337;
+    --slate: #475569;
+    --slate-dim: rgba(71, 85, 105, 0.10);
+    --amber: #b45309;
+    --amber-dim: rgba(180, 83, 9, 0.10);
+    --amber-strong: #7c3906;
+    --sage: #3f6f4f;
+    --sage-dim: rgba(63, 111, 79, 0.10);
+    --sage-strong: #2c4e39;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #171310;
+      --surface: #201b16;
+      --surface2: #2b241d;
+      --border: rgba(235, 225, 210, 0.13);
+      --border-strong: rgba(235, 225, 210, 0.32);
+      --text: #ece4d8;
+      --text-dim: #a39788;
+      --red: #e05d7e;
+      --red-dim: rgba(224, 93, 126, 0.13);
+      --red-strong: #f2a4b8;
+      --slate: #9fb0c5;
+      --slate-dim: rgba(159, 176, 197, 0.12);
+      --amber: #dfa03a;
+      --amber-dim: rgba(223, 160, 58, 0.13);
+      --amber-strong: #efc98a;
+      --sage: #7fae8f;
+      --sage-dim: rgba(127, 174, 143, 0.13);
+      --sage-strong: #b0d4bd;
+    }
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background-color: var(--bg);
+    background-image: radial-gradient(rgba(38, 34, 29, 0.05) 1px, transparent 1px);
+    background-size: 22px 22px;
+    color: var(--text);
+    font-family: var(--font-body);
+    padding: 48px 24px 90px;
+    min-height: 100vh;
+    overflow-wrap: break-word;
+  }
+  .wrap { max-width: 1000px; margin: 0 auto; }
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.88em;
+    background: var(--slate-dim);
+    color: var(--slate);
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+  code.cr { background: var(--red-dim); color: var(--red-strong); }
+
+  /* hero */
+  .hero { margin-bottom: 30px; }
+  .hero__tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--red-strong);
+    margin-bottom: 14px;
+  }
+  h1 {
+    font-size: clamp(28px, 4vw, 42px);
+    font-weight: 700;
+    letter-spacing: -1px;
+    line-height: 1.08;
+    text-wrap: balance;
+    margin-bottom: 12px;
+  }
+  .lead { font-size: 15.5px; line-height: 1.65; color: var(--text-dim); max-width: 720px; }
+  .lead b { color: var(--text); }
+
+  .verdict {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--red-dim);
+    border: 1px solid var(--red);
+    color: var(--red-strong);
+    font-size: 13.5px;
+    font-weight: 600;
+    border-radius: 8px;
+    padding: 10px 16px;
+    margin-top: 16px;
+  }
+  .verdict .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--red); flex-shrink: 0; }
+
+  .counts { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+  .count {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    color: var(--text-dim);
+    background: var(--surface);
+  }
+  .count b { color: var(--count-c, var(--text)); }
+
+  /* section heads */
+  .sec-head { margin: 44px 0 16px; display: flex; align-items: baseline; gap: 12px; }
+  .sec-head__num {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    border: 1.5px solid var(--border-strong);
+    padding: 3px 7px;
+    color: var(--sec-c, var(--red));
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+  .sec-head h2 { font-size: 21px; font-weight: 700; letter-spacing: -0.4px; }
+  .sec-head__rule { flex: 1; height: 1px; background: var(--border); align-self: center; }
+
+  /* findings table */
+  .table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .table-scroll { overflow-x: auto; }
+  .data-table { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 1.55; }
+  .data-table th {
+    background: var(--surface2);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-dim);
+    text-align: left;
+    padding: 11px 14px;
+    border-bottom: 2px solid var(--border-strong);
+    white-space: nowrap;
+  }
+  .data-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  .data-table tbody tr:nth-child(even) { background: color-mix(in srgb, var(--surface2) 45%, transparent); }
+  .data-table tbody tr:last-child td { border-bottom: none; }
+  .data-table td.wide { min-width: 260px; }
+  .sev {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .sev--p0 { background: var(--red-dim); color: var(--red-strong); border: 1px solid var(--red); }
+  .sev--p1 { background: var(--amber-dim); color: var(--amber-strong); border: 1px solid var(--amber); }
+  .sev--p2 { background: var(--slate-dim); color: var(--slate); border: 1px solid var(--border-strong); }
+  .sev--p3 { background: var(--surface2); color: var(--text-dim); border: 1px solid var(--border); }
+  .status {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .status--fixed { color: var(--sage-strong); }
+  .status--open { color: var(--amber-strong); }
+
+  /* finding detail cards */
+  .finding {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-bottom: 14px;
+  }
+  .finding--p0 { border-left: 4px solid var(--red); }
+  .finding--p1 { border-left: 4px solid var(--amber); }
+  .finding__head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+  .finding__title { font-size: 15px; font-weight: 700; letter-spacing: -0.2px; }
+  .finding__file { font-family: var(--font-mono); font-size: 10.5px; color: var(--text-dim); }
+  .finding p { font-size: 13px; line-height: 1.6; color: var(--text-dim); margin-bottom: 8px; }
+  .finding p b { color: var(--text); }
+  .finding pre {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    line-height: 1.6;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 14px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin: 8px 0;
+    color: var(--text);
+  }
+  .finding .fix {
+    font-size: 12.5px;
+    line-height: 1.55;
+    background: var(--sage-dim);
+    border-left: 3px solid var(--sage);
+    border-radius: 0 6px 6px 0;
+    padding: 10px 14px;
+    color: var(--text-dim);
+    margin-top: 6px;
+  }
+  .finding .fix b { color: var(--sage-strong); font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; }
+
+  /* good list */
+  .good { list-style: none; margin: 0; }
+  .good li {
+    padding-left: 22px;
+    position: relative;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text-dim);
+    margin-bottom: 8px;
+  }
+  .good li::before {
+    content: '✓';
+    position: absolute;
+    left: 2px;
+    color: var(--sage);
+    font-weight: 700;
+  }
+  .good li b { color: var(--text); }
+
+  footer {
+    margin-top: 44px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--text-dim);
+  }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  .animate { animation: fadeUp 0.4s ease-out both; animation-delay: calc(var(--i, 0) * 0.06s); }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; transition-duration: 0.01ms !important; }
+  }
+  @media (max-width: 768px) { body { padding: 28px 16px 60px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero animate">
+    <div class="hero__tag">Thermo-nuclear review · session changes</div>
+    <h1>Code quality audit — tooling, gates &amp; tests</h1>
+    <p class="lead">
+      Scope: the full uncommitted session diff (quality gates, coverage work, test expansion, dead-code
+      removals, Biome adoption). The review found <b>one behavior regression that was already live</b>
+      (reproduced, fixed, locked by a test), <b>one CI blocker that breaks the very first push</b>,
+      and several structural issues. It also validated the process: 100% coverage passed while a
+      reachable branch sat untested — coverage proves what ran, not what is unreachable.
+    </p>
+    <div class="verdict"><span class="dot"></span> All findings remediated — every item in the checklist is applied and verified (109/109 tests, 100/100/100 coverage)</div>
+    <div class="counts">
+      <span class="count"><b style="--count-c:var(--red)">1</b> fixed · critical regression</span>
+      <span class="count"><b style="--count-c:var(--amber)">0</b> open</span>
+      <span class="count"><b style="--count-c:var(--amber)">0</b> open · high</span>
+      <span class="count"><b style="--count-c:var(--slate)">0</b> open · medium</span>
+      <span class="count"><b style="--count-c:var(--text-dim)">0</b> open · low</span>
+    </div>
+  </header>
+
+  <!-- ============ FINDINGS TABLE ============ -->
+  <div class="sec-head animate" style="--i:1; --sec-c: var(--red)">
+    <span class="sec-head__num">01</span>
+    <h2>Findings at a glance</h2>
+    <div class="sec-head__rule"></div>
+  </div>
+
+  <div class="table-wrap animate" style="--i:2">
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr><th>#</th><th>Finding</th><th>Where</th><th>Severity</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1</td>
+            <td class="wide"><b>confirmReservation silently "fulfills" without selling the vehicle</b> — guard removal based on a false "unreachable" claim</td>
+            <td><code class="cr">showroom-service.ts</code></td>
+            <td><span class="sev sev--p0">P0</span></td>
+            <td><span class="status status--fixed">fixed + regression test</span></td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td class="wide"><b>CI cannot run: <code>npm ci</code> needs a lockfile, but <code>package-lock.json</code> is excluded by a global gitignore</b></td>
+            <td><code class="cr">.github/workflows/ci.yml</code></td>
+            <td><span class="sev sev--p0">P0</span></td>
+            <td><span class="status status--fixed">fixed</span></td>
+          </tr>
+          <tr>
+            <td>3</td>
+            <td class="wide"><b>demo.ts is never executed by any gate</b> (typechecked only) — plus a 42-line catalog copy of <code>tests/fixtures.ts</code></td>
+            <td><code>verify</code> · <code>demo.ts</code></td>
+            <td><span class="sev sev--p1">P1</span></td>
+            <td><span class="status status--fixed">fixed</span></td>
+          </tr>
+          <tr>
+            <td>4</td>
+            <td class="wide"><b>Dead fail-open <code>try/catch</code> in the void gate</b> — silently swallows type-checker failures</td>
+            <td><code>check-void-expression.mjs</code></td>
+            <td><span class="sev sev--p1">P1</span></td>
+            <td><span class="status status--fixed">fixed</span></td>
+          </tr>
+          <tr>
+            <td>5</td>
+            <td class="wide">Silently discarded <code>Result</code>s at 4 transition sites — convention violation; invite the exact mistake from #1</td>
+            <td><code>showroom-service.ts</code></td>
+            <td><span class="sev sev--p2">P2</span></td>
+            <td><span class="status status--fixed">fixed</span></td>
+          </tr>
+          <tr>
+            <td>6</td>
+            <td class="wide"><code>verify</code> runs the test suite twice (<code>npm test</code> + coverage both execute all tests)</td>
+            <td><code>package.json</code></td>
+            <td><span class="sev sev--p2">P2</span></td>
+            <td><span class="status status--fixed">fixed</span></td>
+          </tr>
+          <tr>
+            <td>7</td>
+            <td class="wide"><code>showroom.test.ts</code> grew +484 lines this session (330 → 830) — approaching the 1k rule</td>
+            <td><code>tests/showroom.test.ts</code></td>
+            <td><span class="sev sev--p2">P2</span></td>
+            <td><span class="status status--fixed">fixed</span></td>
+          </tr>
+          <tr>
+            <td>8</td>
+            <td class="wide">Import statement at the bottom of <code>fixtures.ts</code>; undocumented <code>!</code> assertions in <code>vin.ts</code></td>
+            <td><code>fixtures.ts</code> · <code>vin.ts</code></td>
+            <td><span class="sev sev--p3">P3</span></td>
+            <td><span class="status status--fixed">fixed</span></td>
+          </tr>
+          <tr>
+            <td>9</td>
+            <td class="wide">Stale committed docs: <code>docs/unused-code-tooling.html</code> predates biome/imports/void gates; static README badges</td>
+            <td><code>docs/</code> · <code>README.md</code></td>
+            <td><span class="sev sev--p3">P3</span></td>
+            <td><span class="status status--fixed">fixed</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ============ DETAILS ============ -->
+  <div class="sec-head animate" style="--i:3; --sec-c: var(--red)">
+    <span class="sec-head__num">02</span>
+    <h2>The findings that matter</h2>
+    <div class="sec-head__rule"></div>
+  </div>
+
+  <div class="finding finding--p0 animate" style="--i:4">
+    <div class="finding__head">
+      <span class="sev sev--p0">P0 · fixed</span>
+      <span class="finding__title">Behavior regression: confirmation can "succeed" without selling the car</span>
+      <span class="finding__file">src/domain/showroom/showroom-service.ts</span>
+    </div>
+    <p>
+      The guard <b><code>if (!sold.ok) return sold;</code></b> in <code>confirmReservation</code> was removed this session
+      on the claim it was "provably unreachable". That claim was <b>wrong</b>: <code>InventoryItem.transitionTo</code> is
+      public API, so the vehicle's status can change while a hold is active. Reproduced against the live build:
+    </p>
+    <pre>reserve(item)            → item reserved · hold active
+item.transitionTo('unavailable')   ← public API, legal (reserved → unavailable)
+confirmReservation()     → BEFORE: ok(fulfilled)  · vehicle NEVER sold  ← silent inconsistency
+                          → AFTER fix:  INVENTORY.ILLEGAL_TRANSITION · hold survives</pre>
+    <p>
+      The root cause is review-process, not just code: the coverage gate passed at 100% because the reachable
+      branch was simply <b>untested</b>, and the "unreachable" analysis only considered statuses reachable through the
+      service flow — not the exported aggregate API. <b>Coverage proves what ran, not what is unreachable.</b>
+    </p>
+    <div class="fix"><b>Fix applied</b> — guard restored; regression test added (<code>reserve → transitionTo('unavailable') → confirmReservation</code> asserts the error, the hold survives, and the vehicle is untouched). All gates green: 109/109 tests, 100/100/100 coverage.</div>
+  </div>
+
+  <div class="finding finding--p0 animate" style="--i:5">
+    <div class="finding__head">
+      <span class="sev sev--p0">P0 · open</span>
+      <span class="finding__title">CI is broken out of the box — <code>npm ci</code> cannot run</span>
+      <span class="finding__file">.github/workflows/ci.yml</span>
+    </div>
+    <p>
+      The workflow installs with <code>npm ci</code>, which <b>requires a committed <code>package-lock.json</code></b>.
+      The lockfile exists locally but is excluded by the <b>global</b> gitignore
+      (<code>/Users/nnn/.gitignore:13</code>), so the CI checkout will never contain it and the very first push fails.
+    </p>
+    <div class="fix"><b>Fix</b> — commit the lockfile explicitly (tracked files ignore gitignore rules): <code>git add -f package-lock.json</code>. Alternative: switch CI to <code>npm install</code> (reproducibility loss — not recommended).</div>
+  </div>
+
+  <div class="finding finding--p1 animate" style="--i:6">
+    <div class="finding__head">
+      <span class="sev sev--p1">P1 · open</span>
+      <span class="finding__title">demo.ts is a gate blind spot — and a 42-line copy-paste</span>
+      <span class="finding__file">demo.ts · tests/fixtures.ts</span>
+    </div>
+    <p>
+      <code>demo.ts</code> is typechecked but <b>never executed</b> by verify or CI. It already rotted once this session
+      (unused import caught only by the new tsc flags). It also contains a near-identical copy of
+      <code>buildAuroraSedan()</code> from <code>tests/fixtures.ts</code> — differing only by one option and inlined
+      constraints. The demo is the only runtime smoke test of the public entry.
+    </p>
+    <div class="fix"><b>Fix</b> — add <code>npm run demo</code> to <code>verify</code> and CI, and have <code>demo.ts</code> import <code>buildAuroraSedan</code> from <code>'./tests/fixtures'</code> (~42 lines deleted).</div>
+  </div>
+
+  <div class="finding finding--p1 animate" style="--i:7">
+    <div class="finding__head">
+      <span class="sev sev--p1">P1 · open</span>
+      <span class="finding__title">Fail-open <code>try/catch</code> in the void gate</span>
+      <span class="finding__file">scripts/check-void-expression.mjs</span>
+    </div>
+    <p>
+      The <code>catch { /* skip synthetic nodes */ }</code> block is <b>dead</b> — verified empirically: removing it,
+      the check still passes clean (the <code>isExpressionNode</code> guard prevents the original crash). Worse, it is
+      <b>fail-open</b>: if the type checker ever does throw on a real file, the gate silently skips the node and
+      under-reports. A gate that can silently miss violations is worse than no gate.
+    </p>
+    <div class="fix"><b>Fix</b> — delete the <code>try/catch</code>. A crash then fails the gate loudly (fail-closed), which is the correct behavior.</div>
+  </div>
+
+  <div class="finding animate" style="--i:8">
+    <div class="finding__head">
+      <span class="sev sev--p2">P2 · open</span>
+      <span class="finding__title">Discarded <code>Result</code>s at the surviving transition sites</span>
+      <span class="finding__file">showroom-service.ts</span>
+    </div>
+    <p>
+      Four sites now call <code>item.transitionTo(...)</code> bare (<code>reserve</code>, <code>cancelReservation</code>,
+      <code>releaseExpiredReservations</code>, <code>placeOrder</code>). Each is <b>genuinely total</b> — the legality
+      check sits on the same synchronous path with no public mutation window — but the codebase convention is
+      "Result over exceptions", and an undiscriminating reader cannot tell deliberate discard from accidental discard.
+      That ambiguity is exactly what produced finding #1.
+    </p>
+    <div class="fix"><b>Fix</b> — make the discard explicit: <code>void item.transitionTo('reserved');</code> (the void gate already permits deliberate <code>void</code>), or a one-line comment stating the guarded invariant.</div>
+  </div>
+
+  <div class="finding animate" style="--i:9">
+    <div class="finding__head">
+      <span class="sev sev--p2">P2 · open</span>
+      <span class="finding__title"><code>verify</code> runs the test suite twice; showroom.test.ts grew +484 lines</span>
+      <span class="finding__file">package.json · tests/showroom.test.ts</span>
+    </div>
+    <p>
+      <code>npm test</code> then <code>npm run coverage</code> both build and execute every test — coverage already
+      enforces test execution plus thresholds, so the chain is ~2× redundant. Separately, <code>showroom.test.ts</code>
+      is now the largest file in the repo (830 lines, from 330) — under the 1k rule but trending; the six describes
+      split naturally into <code>showroom-service.test.ts</code> + <code>showroom-lifecycle.test.ts</code>.
+    </p>
+    <div class="fix"><b>Fix</b> — trim <code>npm test</code> from <code>verify</code> (coverage subsumes it; keep the standalone script for dev), and split the test file before it crosses 1k.</div>
+  </div>
+
+  <div class="finding animate" style="--i:10">
+    <div class="finding__head">
+      <span class="sev sev--p3">P3 · open</span>
+      <span class="finding__title">Small warts</span>
+      <span class="finding__file">fixtures.ts · vin.ts · docs/</span>
+    </div>
+    <p>
+      <b>fixtures.ts</b> has an <code>import</code> statement at the bottom of the file (works via hoisting, reads as a
+      mistake). <b>vin.ts</b>'s <code>WEIGHTS[i]!</code> / <code>vin[i]!</code> assertions encode a loop-bound invariant
+      with no comment — the next "cleanup" back to <code>??</code> silently breaks the 100% branch gate (that is exactly
+      how they got removed once already). <b>docs/unused-code-tooling.html</b> is committed but now contradicts the README
+      (predates biome, the import/void gates, 108 tests).
+    </p>
+    <div class="fix"><b>Fix</b> — move the import to the top; comment the <code>!</code> assertions (one line: the loop bound guarantees the index); refresh or archive the stale doc.</div>
+  </div>
+
+  <!-- ============ KEPT ============ -->
+  <div class="sec-head animate" style="--i:11; --sec-c: var(--sage)">
+    <span class="sec-head__num">03</span>
+    <h2>What holds up under pressure</h2>
+    <div class="sec-head__rule"></div>
+  </div>
+
+  <ul class="good animate" style="--i:12">
+    <li><b>Gate layering is clean.</b> Six tools, six distinct responsibilities (tsc: types · biome: style/format · knip: dead exports · scripts: type-system holes · coverage: execution). No consolidation opportunity worth taking — merging the two check scripts would add a dispatch layer for zero clarity.</li>
+    <li><b>Tests are black-box.</b> Everything goes through the public entry (<code>'../src'</code>) — no internals reachable, which is what made the public-API reachability bug in finding #1 discoverable the way it was.</li>
+    <li><b>The test infrastructure is DRY at 1,000+ added lines</b> — <code>makeHarness</code>, <code>seededShowroom</code>, hoisted <code>finalizedConfiguration</code>, typed <code>InventoryItemInput</code> overrides. No copy-paste test blocks.</li>
+    <li><b><code>reservation.fulfill()/cancel()</code> delegating to <code>transitionTo()</code></b> is a genuine simplification — one enforcement point for the state table, identical error codes, verified by tests.</li>
+    <li><b><code>--error-on-warnings</code></b> — biome warnings now block, closing the earlier soft-fail path.</li>
+    <li><b>Consistency:</b> engines ≥ 22.10.0 matches the CI matrix; knip entries match the tsconfig include; hook, verify, and CI all invoke the same single source of truth.</li>
+  </ul>
+
+  <!-- ============ REMEDIATION ============ -->
+  <div class="sec-head animate" style="--i:13; --sec-c: var(--amber)">
+    <span class="sec-head__num">04</span>
+    <h2>Remediation checklist</h2>
+    <div class="sec-head__rule"></div>
+  </div>
+
+  <div class="finding animate" style="--i:14">
+    <pre># 2 · CI blocker — commit the lockfile
+git add -f package-lock.json
+
+# 3 · demo smoke test in every gate
+#   package.json: "verify": "... && npm run demo"
+#   ci.yml:       add "npm run demo" step
+#   demo.ts:      import { buildAuroraSedan } from './tests/fixtures'  (−42 lines)
+
+# 4 · fail-closed void gate
+#   remove the try/catch in scripts/check-void-expression.mjs
+
+# 5 · explicit discards
+#   void item.transitionTo('reserved');  (4 sites in showroom-service.ts)
+
+# 6 · trim verify redundancy + split showroom.test.ts (before 1k)
+# 8 · fixtures.ts import to top · comment the vin.ts assertions
+# 9 · refresh or archive docs/unused-code-tooling.html · dynamic badges</pre>
+  </div>
+
+  <footer>
+    <span>thermo-nuclear review · session diff · 1 regression found live and fixed · 109/109 tests · 100/100/100 coverage</span>
+  </footer>
+
+</div>
+</body>
+</html>

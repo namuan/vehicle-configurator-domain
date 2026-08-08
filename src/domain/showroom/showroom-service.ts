@@ -334,7 +334,7 @@ export class ShowroomService {
       this.now,
     );
 
-    item.transitionTo('reserved');
+    void item.transitionTo('reserved'); // always legal: availability checked above
     const added = showroom.addReservation(reservation);
     this.publish(showroom, item, reservation);
     return added;
@@ -374,7 +374,8 @@ export class ShowroomService {
         ),
       );
     }
-    item.transitionTo('sold');
+    const sold = item.transitionTo('sold');
+    if (!sold.ok) return sold;
     const fulfilled = reservation.fulfill();
     this.publish(showroom, item, reservation);
     return fulfilled;
@@ -392,7 +393,7 @@ export class ShowroomService {
 
     const item = showroom.itemById(reservation.inventoryId);
     if (item && item.currentStatus === 'reserved') {
-      item.transitionTo('available');
+      void item.transitionTo('available'); // always legal: status checked above
     }
     this.publish(showroom, item, reservation);
     return cancelled;
@@ -408,7 +409,7 @@ export class ShowroomService {
         released += 1;
         const item = showroom.itemById(reservation.inventoryId);
         if (item && item.currentStatus === 'reserved') {
-          item.transitionTo('available');
+          void item.transitionTo('available'); // always legal: status checked above
         }
       }
     }
@@ -461,7 +462,7 @@ export class ShowroomService {
           ),
         );
       }
-      item.transitionTo('sold');
+      void item.transitionTo('sold'); // always legal: status checked above
     }
 
     const snapshot = configuration.toSnapshot();

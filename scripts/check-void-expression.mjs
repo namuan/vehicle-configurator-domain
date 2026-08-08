@@ -61,17 +61,13 @@ for (const sourceFile of program.getSourceFiles()) {
 
   function visit(node) {
     if (ts.isExpressionNode(node)) {
-      try {
-        const type = checker.getTypeAtLocation(node);
-        if (isVoidType(type) && !isAllowedPosition(node)) {
-          const { line } = sourceFile.getLineAndCharacterOfPosition(node.getStart());
-          console.log(
-            `${path.relative(root, filePath)}:${line + 1}  void-returning expression used as a value — call it as a statement instead`,
-          );
-          violations += 1;
-        }
-      } catch {
-        // the type checker can't resolve some synthetic nodes — skip them
+      const type = checker.getTypeAtLocation(node);
+      if (isVoidType(type) && !isAllowedPosition(node)) {
+        const { line } = sourceFile.getLineAndCharacterOfPosition(node.getStart());
+        console.log(
+          `${path.relative(root, filePath)}:${line + 1}  void-returning expression used as a value — call it as a statement instead`,
+        );
+        violations += 1;
       }
     }
     ts.forEachChild(node, visit);

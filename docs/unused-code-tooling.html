@@ -370,6 +370,14 @@
 <body>
 <div class="wrap">
 
+  <div style="background: var(--amber-dim); border: 1px solid var(--amber); border-left: 4px solid var(--amber); border-radius: 8px; padding: 14px 18px; font-size: 13px; line-height: 1.6; color: var(--text-dim); margin-bottom: 28px;">
+    <b style="color: var(--amber-strong); font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 1px;">Status: historical survey</b><br>
+    This page documents the tooling research behind the quality gates. The repo now enforces
+    <code>typecheck → biome → imports → void → knip → coverage (100%) → demo</code> via
+    <code>npm run verify</code>, a pre-push hook, and GitHub Actions — see the README for the live setup.
+    Kept for reference.
+  </div>
+
   <header class="hero animate">
     <div class="hero__tag">Dead-code tooling · TypeScript · this repo</div>
     <h1>Finding unused code in<br>vehicle-configurator-domain</h1>
