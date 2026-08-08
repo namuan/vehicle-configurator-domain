@@ -20,9 +20,9 @@
 - **Ports & adapters** — the domain declares repository ports (`VehicleCatalogRepository`, `DealerRepository`); HTTP
   adapters in `src/infrastructure/api/` fetch DTOs and map them into domain objects. Data sources can be swapped (HTTP
   API, database, in-memory) without touching the domain.
-- **Application + UI** — `app/` holds an application-layer `JourneyService` (one method per use case, returning
-  immutable view models) and a thin browser UI that only renders those views and dispatches intents. The UI holds no
-  business rules.
+- **Application + UI** — `src/application/` holds a `JourneyService` (one method per use case, returning
+  immutable view models); `src/ui/` holds the browser UI that only renders those views and dispatches intents. The UI
+  holds no business rules.
 - **Pure domain** — every dependency (ids, clock, event publisher, data-source ports) is injected; no framework, no I/O,
   fully deterministic and unit-testable.
 - **`Result` over exceptions** — business failures are returned as typed
@@ -69,16 +69,16 @@ src/
 │       ├── dto.ts         #   Wire shapes returned by the upstream APIs
 │       ├── mappers.ts     #   DTO → domain mapping + payload guards
 │       ├── vehicle-catalog-api-repository.ts
-│       └── dealer-api-repository.ts
+│       ├── dealer-api-repository.ts
+│       └── seed-api.ts    #   In-memory ApiClient + seed DTOs (shared with demo)
+│   ├── application/       # Application layer: use-case orchestration
+│   │   ├── journey-service.ts  #   JourneyService facade
+│   │   └── journey-view.ts     #   View models + domain → view mapping
+│   └── ui/                # Presentation layer
+│       ├── render.ts      #   View model → HTML (pure, testable)
+│       ├── main.ts        #   Browser composition root (bundled by esbuild)
+│       └── index.html     #   Static shell + brand CSS
 ├── index.ts               # Public exports
-app/                       # Application + UI layer
-│   ├── journey-service.ts #   Use-case facade: orchestrates services + ports
-│   ├── journey-view.ts    #   Presentation models + domain → view mapping
-│   ├── render.ts          #   View model → HTML (pure, testable)
-│   ├── seed-api.ts        #   In-memory ApiClient + seed DTOs (shared with demo)
-│   └── ui/
-│       ├── index.html     #   Static shell + brand CSS
-│       └── main.ts        #   Browser composition root (bundled by esbuild)
 tests/                     # node:test suites + fixtures
 demo.ts                    # End-to-end walkthrough (data via API ports)
 ```
@@ -152,7 +152,7 @@ constructors re-validate every invariant. `EnquiryService` depends on the
 in-memory fixtures without touching the domain. `demo.ts` wires an in-memory API stub through the same ports; production
 points the ports at real endpoints with `HttpApiClient`.
 
-## Application & UI layer (`app/`)
+## Application & UI layer (`src/application/` + `src/ui/`)
 
 The browser UI follows the same layering rules as the domain:
 
@@ -167,7 +167,7 @@ The browser UI follows the same layering rules as the domain:
   the current view.
 
 ```bash
-npm run ui      # bundle with esbuild and open app/ui/index.html
+npm run ui      # bundle with esbuild and open src/ui/index.html
 ```
 
 ### Screenshots

@@ -6,7 +6,6 @@
  * Run: npm run demo
  */
 
-import { createSeedApi } from './app/seed-api';
 import type { Money, VehicleDefinition } from './src';
 import {
   ConfiguratorService,
@@ -15,6 +14,7 @@ import {
   unwrap,
   VehicleCatalogApiRepository,
 } from './src';
+import { createSeedApi } from './src/infrastructure/api/seed-api';
 
 const fmtMoney = (money: Money): string => money.toString();
 

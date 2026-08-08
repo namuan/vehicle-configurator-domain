@@ -1,11 +1,12 @@
-import type {
-  Cart,
-  Configuration,
-  DealerRepository,
-  VehicleCatalogRepository,
-  VehicleDefinition,
-} from '../src';
-import { type ConfiguratorService, type Dealer, EMAIL_PATTERN, type EnquiryService } from '../src';
+import type { Configuration } from '../domain/configurator/configuration';
+import type { ConfiguratorService } from '../domain/configurator/configurator-service';
+import type { VehicleDefinition } from '../domain/configurator/vehicle';
+import type { VehicleCatalogRepository } from '../domain/configurator/vehicle-catalog-repository';
+import type { Cart } from '../domain/enquiry/cart';
+import type { Dealer } from '../domain/enquiry/dealer';
+import type { DealerRepository } from '../domain/enquiry/dealer-repository';
+import type { EnquiryService } from '../domain/enquiry/enquiry-service';
+import { EMAIL_PATTERN } from '../domain/shared/customer';
 import {
   type CheckoutFormView,
   cartLinesToView,

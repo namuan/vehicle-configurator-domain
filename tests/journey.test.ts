@@ -1,7 +1,16 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { JourneyService } from '../app/journey-service';
-import type { JourneyView } from '../app/journey-view';
+import type { DealerRepository, VehicleDefinition as VDef, VehicleCatalogRepository } from '../src';
+import {
+  ConfiguratorService,
+  Dealer,
+  EnquiryService,
+  Money,
+  Option,
+  VehicleDefinition,
+} from '../src';
+import { JourneyService } from '../src/application/journey-service';
+import type { JourneyView } from '../src/application/journey-view';
 import {
   cartLineToView,
   cartToStep,
@@ -12,17 +21,8 @@ import {
   pricingToView,
   vehicleTitle,
   vehicleToCard,
-} from '../app/journey-view';
-import { render } from '../app/render';
-import type { DealerRepository, VehicleDefinition as VDef, VehicleCatalogRepository } from '../src';
-import {
-  ConfiguratorService,
-  Dealer,
-  EnquiryService,
-  Money,
-  Option,
-  VehicleDefinition,
-} from '../src';
+} from '../src/application/journey-view';
+import { render } from '../src/ui/render';
 import { buildAuroraSedan } from './fixtures';
 
 const vehicle = buildAuroraSedan();

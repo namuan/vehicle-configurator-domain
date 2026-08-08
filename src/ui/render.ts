@@ -1,4 +1,4 @@
-import type { JourneyView } from './journey-view';
+import type { JourneyView } from '../application/journey-view';
 
 /**
  * UI layer: renders a JourneyView into HTML. Pure function — no DOM access,

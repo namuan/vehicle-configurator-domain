@@ -18,9 +18,9 @@
     "verify": "npm run typecheck && npm run lint && npm run check:imports && npm run check:void && npm run knip && npm run coverage && npm run demo",
     "hooks:install": "git config core.hooksPath scripts/hooks",
     "build": "tsc -p tsconfig.json",
-    "build:ui": "esbuild app/ui/main.ts --bundle --format=iife --global-name=AuroraUI --outfile=dist/ui/app.js --target=es2022",
-    "build:site": "esbuild app/ui/main.ts --bundle --format=iife --outfile=site/app.js --target=es2022 && node scripts/build-site.mjs",
-    "ui": "npm run build:ui && open app/ui/index.html",
+    "build:ui": "esbuild src/ui/main.ts --bundle --format=iife --global-name=AuroraUI --outfile=dist/ui/app.js --target=es2022",
+    "build:site": "esbuild src/ui/main.ts --bundle --format=iife --outfile=site/app.js --target=es2022 && node scripts/build-site.mjs",
+    "ui": "npm run build:ui && open src/ui/index.html",
     "test": "npm run build && node --test \"dist/tests/*.test.js\"",
     "demo": "npm run build && node dist/demo.js",
     "clean": "rm -rf dist"

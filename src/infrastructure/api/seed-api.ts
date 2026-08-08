@@ -1,12 +1,12 @@
-import type { ApiClient, DealerDto, VehicleCatalogPayload, VehicleDto } from '../src';
-import { ApiError } from '../src';
+import { type ApiClient, ApiError } from './api-client';
+import type { DealerDto, VehicleCatalogPayload, VehicleDto } from './dto';
 
 /**
  * In-memory implementation of the ApiClient port. Serves the manufacturer's
  * catalog and dealer data over the same wire boundary a real HTTP API would,
  * so the application layer cannot tell the difference.
  */
-export class InMemoryApiClient implements ApiClient {
+class InMemoryApiClient implements ApiClient {
   private readonly routes = new Map<string, unknown>();
 
   register(path: string, payload: unknown): void {
@@ -39,7 +39,7 @@ export function createSeedApi(): ApiClient {
   return api;
 }
 
-export function auroraSedanDto(): VehicleDto {
+function auroraSedanDto(): VehicleDto {
   return {
     sku: 'AUR-SEDAN-LR-2025',
     make: 'Aurora',
@@ -63,7 +63,7 @@ export function auroraSedanDto(): VehicleDto {
   };
 }
 
-export function auroraTrailDto(): VehicleDto {
+function auroraTrailDto(): VehicleDto {
   return {
     sku: 'AUR-TRAIL-AWD-2025',
     make: 'Aurora',

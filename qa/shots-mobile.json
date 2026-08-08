@@ -1,5 +1,5 @@
 {
-  "url": "http://localhost:8123/app/ui/index.html",
+  "url": "http://localhost:8123/src/ui/index.html",
   "out": "docs/screenshots",
   "viewport": { "width": 390, "height": 844 },
   "colorScheme": "light",

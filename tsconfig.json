@@ -18,5 +18,5 @@
     "sourceMap": true,
     "skipLibCheck": true
   },
-  "include": ["src", "app", "tests", "demo.ts"]
+  "include": ["src", "tests", "demo.ts"]
 }

@@ -4,7 +4,7 @@
  *
  * The browser bundle (site/app.js) is produced first by esbuild:
  *
- *   esbuild app/ui/main.ts --bundle --format=iife --outfile=site/app.js
+ *   esbuild src/ui/main.ts --bundle --format=iife --outfile=site/app.js
  *
  * This script then writes `site/index.html` — a copy of the app shell whose
  * script src points at the co-located bundle (`./app.js`) instead of the
@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const siteDir = path.join(root, 'site');
-const shell = path.join(root, 'app', 'ui', 'index.html');
+const shell = path.join(root, 'src', 'ui', 'index.html');
 const bundleRef = 'src="../../dist/ui/app.js"';
 const bundleReplacement = 'src="./app.js"';
 

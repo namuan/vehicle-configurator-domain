@@ -1,5 +1,5 @@
 {
-  "url": "http://localhost:8123/app/ui/index.html",
+  "url": "http://localhost:8123/src/ui/index.html",
   "timeout": 15000,
   "steps": [
     { "wait": ".vehicle-card" },

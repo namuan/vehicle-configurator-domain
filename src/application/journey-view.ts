@@ -1,12 +1,7 @@
-import type {
-  Cart,
-  CartLine,
-  Configuration,
-  ConfigurationSnapshot,
-  Money,
-  VehicleDefinition,
-} from '../src';
-import { currencyDecimals } from '../src';
+import type { Configuration, ConfigurationSnapshot } from '../domain/configurator/configuration';
+import type { VehicleDefinition } from '../domain/configurator/vehicle';
+import type { Cart, CartLine } from '../domain/enquiry/cart';
+import { currencyDecimals, type Money } from '../domain/shared/money';
 
 /**
  * Presentation models: immutable, plain-data projections of domain state that
@@ -30,12 +25,12 @@ interface BaseStep {
   readonly notice?: Notice;
 }
 
-export interface CatalogStep extends BaseStep {
+interface CatalogStep extends BaseStep {
   readonly kind: 'catalog';
   readonly vehicles: readonly VehicleCardView[];
 }
 
-export interface VehicleCardView {
+interface VehicleCardView {
   readonly sku: string;
   readonly title: string;
   readonly modelYear: number;
@@ -44,7 +39,7 @@ export interface VehicleCardView {
   readonly optionCount: number;
 }
 
-export interface ConfigureStep extends BaseStep {
+interface ConfigureStep extends BaseStep {
   readonly kind: 'configure';
   readonly configurationId: string;
   readonly vehicleTitle: string;
@@ -55,7 +50,7 @@ export interface ConfigureStep extends BaseStep {
   readonly canFinalize: boolean;
 }
 
-export interface GroupView {
+interface GroupView {
   readonly code: string;
   readonly name: string;
   readonly hint: string;
@@ -64,14 +59,14 @@ export interface GroupView {
   readonly options: readonly OptionView[];
 }
 
-export interface OptionView {
+interface OptionView {
   readonly code: string;
   readonly name: string;
   readonly price: string;
   readonly selected: boolean;
 }
 
-export interface PricingView {
+interface PricingView {
   readonly basePrice: string;
   readonly deliveryCharge: string;
   readonly lines: readonly { readonly name: string; readonly price: string }[];
@@ -79,33 +74,33 @@ export interface PricingView {
   readonly total: string;
 }
 
-export interface CartStep extends BaseStep {
+interface CartStep extends BaseStep {
   readonly kind: 'cart';
   readonly lines: readonly CartLineView[];
   readonly total: string;
   readonly count: number;
 }
 
-export interface CartLineView {
+interface CartLineView {
   readonly sku: string;
   readonly title: string;
   readonly total: string;
   readonly optionNames: readonly string[];
 }
 
-export interface DealerStep extends BaseStep {
+interface DealerStep extends BaseStep {
   readonly kind: 'dealer';
   readonly dealers: readonly DealerView[];
   readonly selectedDealerId?: string;
 }
 
-export interface DealerView {
+interface DealerView {
   readonly id: string;
   readonly name: string;
   readonly location: string;
 }
 
-export interface CheckoutStep extends BaseStep {
+interface CheckoutStep extends BaseStep {
   readonly kind: 'checkout';
   readonly dealer: DealerView;
   readonly lines: readonly CartLineView[];

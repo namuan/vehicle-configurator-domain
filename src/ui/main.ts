@@ -7,17 +7,16 @@
  * the application layer and re-renders the resulting JourneyView — it holds
  * no business rules and no domain state.
  */
-import {
-  ConfiguratorService,
-  DealerApiRepository,
-  EnquiryService,
-  VehicleCatalogApiRepository,
-} from '../../src';
-import type { CheckoutInput } from '../journey-service';
-import { JourneyService } from '../journey-service';
-import type { JourneyView } from '../journey-view';
-import { render } from '../render';
-import { createSeedApi } from '../seed-api';
+
+import type { CheckoutInput } from '../application/journey-service';
+import { JourneyService } from '../application/journey-service';
+import type { JourneyView } from '../application/journey-view';
+import { ConfiguratorService } from '../domain/configurator/configurator-service';
+import { EnquiryService } from '../domain/enquiry/enquiry-service';
+import { DealerApiRepository } from '../infrastructure/api/dealer-api-repository';
+import { createSeedApi } from '../infrastructure/api/seed-api';
+import { VehicleCatalogApiRepository } from '../infrastructure/api/vehicle-catalog-api-repository';
+import { render } from './render';
 
 async function bootstrap(): Promise<void> {
   // Ports & adapters: in production, point the same ports at real HTTP endpoints:
