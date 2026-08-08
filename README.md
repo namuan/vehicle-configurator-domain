@@ -196,6 +196,25 @@ node ~/.agents/skills/webapp-qa/scripts/qa-shots.mjs qa/shots-mobile.json
 node ~/.agents/skills/webapp-qa/scripts/qa-smoke.mjs qa/smoke.json
 ```
 
+### GitHub Pages
+
+The app is published as a static site. `.github/workflows/pages.yml` bundles it with
+esbuild into a self-contained `site/` folder and deploys it on every push to
+`main` (and manually via *Actions → Deploy to GitHub Pages → Run workflow*).
+
+```bash
+npm run build:site    # local preview: generates site/ (index.html + app.js)
+python3 -m http.server 8137 --directory site   # then open http://localhost:8137
+```
+
+To enable the deploy:
+
+1. Push the workflow (`.github/workflows/pages.yml`) to `main`.
+2. In the repo: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+3. The first run publishes to `https://<user>.github.io/<repo>/`; subsequent pushes deploy automatically.
+
+The `site/` folder is generated and git-ignored — CI builds it fresh on every deploy, so no build artifacts are committed.
+
 ## Conventions
 
 - **Business failures return `Result`, programming errors throw.** e.g.

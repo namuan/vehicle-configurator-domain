@@ -19,6 +19,7 @@
     "hooks:install": "git config core.hooksPath scripts/hooks",
     "build": "tsc -p tsconfig.json",
     "build:ui": "esbuild app/ui/main.ts --bundle --format=iife --global-name=AuroraUI --outfile=dist/ui/app.js --target=es2022",
+    "build:site": "esbuild app/ui/main.ts --bundle --format=iife --outfile=site/app.js --target=es2022 && node scripts/build-site.mjs",
     "ui": "npm run build:ui && open app/ui/index.html",
     "test": "npm run build && node --test \"dist/tests/*.test.js\"",
     "demo": "npm run build && node dist/demo.js",
