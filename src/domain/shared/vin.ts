@@ -43,13 +43,6 @@ const TRANSLITERATION: Readonly<Record<string, number>> = {
   '9': 9,
 };
 
-function required<T>(value: T | undefined, name: string): T {
-  if (value === undefined) {
-    throw new Error(`Missing ${name}`);
-  }
-  return value;
-}
-
 export type VINValidationFailure =
   | { readonly code: 'VIN.LENGTH'; readonly message: string }
   | { readonly code: 'VIN.CHARSET'; readonly message: string }
@@ -105,16 +98,10 @@ export class VIN {
 
 /** Computes the position-9 check character for a 17-character VIN string. */
 export function computeCheckDigit(vin: string): string {
-  let sum = 0;
-  for (let i = 0; i < VIN_LENGTH; i++) {
-    const character = vin.charAt(i);
-    const value = TRANSLITERATION[character];
-    const weight = required(WEIGHTS.at(i), `VIN weight at index ${i}`);
-
-    // `charAt` returns an empty string when out of bounds. `computeCheckDigit`
-    // is called with validated VINs, so this fallback is defensive only.
-    sum += weight * (value ?? 0);
-  }
+  const sum = WEIGHTS.reduce(
+    (total, weight, i) => total + weight * (TRANSLITERATION[vin.charAt(i)] ?? 0),
+    0,
+  );
   const mod = sum % 11;
   return mod === 10 ? 'X' : String(mod);
 }
