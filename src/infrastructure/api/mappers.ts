@@ -1,9 +1,9 @@
 import type { OptionConstraint } from '../../domain/configurator/constraints';
 import { Option, VehicleDefinition } from '../../domain/configurator/vehicle';
+import { Dealer } from '../../domain/enquiry/dealer';
 import { DomainError } from '../../domain/shared/errors';
 import type { Currency } from '../../domain/shared/money';
 import { Money } from '../../domain/shared/money';
-import { Dealer } from '../../domain/showroom/dealer';
 import type {
   ConstraintDto,
   DealerDto,

@@ -1,5 +1,5 @@
-import { Entity } from '../shared/entity';
-import { DomainError } from '../shared/errors';
+import { Entity } from './entity';
+import { DomainError } from './errors';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

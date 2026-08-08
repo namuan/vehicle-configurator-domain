@@ -1,5 +1,6 @@
 import type { Configuration } from '../configurator/configuration';
 import type { VehicleDefinition } from '../configurator/vehicle';
+import { Customer } from '../shared/customer';
 import type { AggregateRoot, DomainEvent, EventPublisher } from '../shared/entity';
 import { noopPublisher } from '../shared/entity';
 import { DomainError } from '../shared/errors';
@@ -7,7 +8,6 @@ import type { Money } from '../shared/money';
 import { fail, ok, type Result } from '../shared/result';
 import { isoWeekday, parseTimeOfDay, startOfLocalDay, TimeSlot } from '../shared/time-slot';
 import { VIN } from '../shared/vin';
-import { Customer } from './customer';
 import type { VehicleStatus } from './inventory';
 import { InventoryItem, Showroom } from './inventory';
 import { PurchaseOrder } from './purchase-order';

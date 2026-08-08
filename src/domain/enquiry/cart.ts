@@ -1,10 +1,10 @@
 import type { Configuration, ConfigurationSnapshot } from '../configurator/configuration';
+import type { Customer } from '../shared/customer';
 import type { DomainEvent } from '../shared/entity';
 import { AggregateRoot } from '../shared/entity';
 import { DomainError } from '../shared/errors';
 import type { Money } from '../shared/money';
 import { fail, ok, type Result } from '../shared/result';
-import type { Customer } from './customer';
 
 export type CartStatus = 'active' | 'submitted';
 

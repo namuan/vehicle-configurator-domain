@@ -1,5 +1,5 @@
-import type { Dealer } from '../../domain/showroom/dealer';
-import type { DealerRepository } from '../../domain/showroom/dealer-repository';
+import type { Dealer } from '../../domain/enquiry/dealer';
+import type { DealerRepository } from '../../domain/enquiry/dealer-repository';
 import { type ApiClient, isNotFound } from './api-client';
 import { parseDealer, parseDealerPayload, toDealer } from './mappers';
 

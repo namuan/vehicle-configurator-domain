@@ -39,25 +39,26 @@ src/
 │   │   ├── time-slot.ts   #   Half-open appointment interval
 │   │   ├── result.ts      #   ok()/fail() result type
 │   │   ├── errors.ts      #   DomainError { code, message, details }
+│   │   ├── customer.ts    #   Cross-context customer identity
 │   │   └── entity.ts      #   Entity / AggregateRoot + event recording
-│   ├── configurator/      # Vehicle configuration domain
+│   ├── configurator/      # Manufacturer's configuration domain
 │   │   ├── vehicle.ts     #   VehicleDefinition, OptionGroup, Option
 │   │   ├── vehicle-catalog-repository.ts  # Port: catalog data source
 │   │   ├── constraints.ts #   requires/excludes rules + cardinality checks
 │   │   ├── price-calculator.ts
 │   │   ├── configuration.ts      # Configuration aggregate
 │   │   └── configurator-service.ts
-│   └── showroom/          # Dealership domain
+│   ├── enquiry/           # Buyer journey to an independent dealer
+│   │   ├── cart.ts        #   Multi-configuration cart and enquiry payload
+│   │   ├── dealer.ts      #   Independent retail partner
+│   │   ├── dealer-repository.ts  # Port: dealer data source
+│   │   ├── enquiry.ts     #   Dealer-facing submitted enquiry
+│   │   └── enquiry-service.ts
+│   └── showroom/          # Manufacturer-owned showroom domain
 │       ├── inventory.ts   #   Showroom aggregate + InventoryItem lifecycle
 │       ├── test-drive.ts  #   Booking state machine
 │       ├── reservation.ts #   Time-boxed hold with clock-driven expiry
 │       ├── purchase-order.ts
-│       ├── cart.ts        #   Multi-configuration cart and enquiry payload
-│       ├── customer.ts
-│       ├── dealer.ts      #   Independent retail partner
-│       ├── dealer-repository.ts  # Port: dealer data source
-│       ├── enquiry.ts     #   Dealer-facing submitted enquiry
-│       ├── enquiry-service.ts
 │       └── showroom-service.ts
 ├── infrastructure/        # Adapters outside the domain
 │   └── api/
@@ -98,6 +99,19 @@ demo.ts                    # End-to-end walkthrough (data via API ports)
 - **`ConfiguratorService`** — orchestration: id/clock injection, validation reports, pricing breakdowns, event
   publishing.
 
+### Enquiry (`src/domain/enquiry`)
+
+The buyer journey from cart to dealer hand-off — a separate bounded context from
+the manufacturer showroom:
+
+- **`Cart`** — accepts only finalized configurations in one currency, captures the chosen independent `Dealer`, and
+  becomes immutable once submitted. Its immutable `CartSubmission` carries every configuration and the customer's
+  contact details.
+- **`Dealer` / `DealerRepository`** — an independent retail partner read through the injected repository port; the
+  context never seeds dealer data.
+- **`Enquiry` / `EnquiryService`** — records the hand-off of a submitted cart to an independent dealer. Purchase
+  orders and fulfilment deliberately remain out of scope.
+
 ### Showroom (`src/domain/showroom`)
 
 - **`Showroom`** — the dealership aggregate: owns inventory, test drives, reservations, and orders.
@@ -109,12 +123,6 @@ demo.ts                    # End-to-end walkthrough (data via API ports)
   clock.
 - **`PurchaseOrder`** — binds a customer + finalized configuration snapshot (+ optional stock VIN for lot sales);
   `confirmed → paid → delivered`.
-- **`Cart`** — accepts only finalized configurations in one currency, captures the chosen independent `Dealer`, and
-  becomes immutable once submitted. Its immutable `CartSubmission` carries every configuration and the customer's
-  contact details.
-- **`Enquiry` / `EnquiryService`** — records the hand-off of a submitted cart to an independent dealer. Dealers are
-  resolved through the injected `DealerRepository` port. Purchase orders and fulfilment deliberately remain out of
-  scope.
 - **`ShowroomService`** — policies (slot grid, hold duration), cross-aggregate rules (no booking on reserved cars, no
   double-selling), and a customer registry (swap for a repository in a real app).
 
@@ -123,8 +131,8 @@ demo.ts                    # End-to-end walkthrough (data via API ports)
 The domain never fetches its own data and contains no seed data. Data sources are declared as **ports** (repository
 interfaces) inside `src/domain`, speaking only in domain types:
 
-- `VehicleCatalogRepository` — read the configurable vehicle catalog.
-- `DealerRepository` — read the independent dealers.
+- `VehicleCatalogRepository` (`configurator`) — read the configurable vehicle catalog.
+- `DealerRepository` (`enquiry`) — read the independent dealers.
 
 `src/infrastructure/api/` provides the **adapters**: `HttpApiClient` performs the HTTP GETs, `dto.ts` describes the wire
 shapes (prices as integer cents + currency), and `mappers.ts` converts DTOs into domain objects while the domain

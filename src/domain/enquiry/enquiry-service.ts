@@ -1,10 +1,10 @@
 import type { Configuration } from '../configurator/configuration';
+import { Customer } from '../shared/customer';
 import type { AggregateRoot, DomainEvent, EventPublisher } from '../shared/entity';
 import { noopPublisher } from '../shared/entity';
 import { DomainError } from '../shared/errors';
 import { fail, ok, type Result } from '../shared/result';
 import { Cart } from './cart';
-import { Customer } from './customer';
 import type { DealerRepository } from './dealer-repository';
 import { Enquiry } from './enquiry';
 
