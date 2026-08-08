@@ -43,6 +43,13 @@ const TRANSLITERATION: Readonly<Record<string, number>> = {
   '9': 9,
 };
 
+function required<T>(value: T | undefined, name: string): T {
+  if (value === undefined) {
+    throw new Error(`Missing ${name}`);
+  }
+  return value;
+}
+
 export type VINValidationFailure =
   | { readonly code: 'VIN.LENGTH'; readonly message: string }
   | { readonly code: 'VIN.CHARSET'; readonly message: string }
@@ -100,11 +107,13 @@ export class VIN {
 export function computeCheckDigit(vin: string): string {
   let sum = 0;
   for (let i = 0; i < VIN_LENGTH; i++) {
-    // i is bounded by VIN_LENGTH (17) — the same length as WEIGHTS and the
-    // charset-validated VIN — so both indexes are always defined. The `!`
-    // (not `??`) keeps the branch coverage gate at 100%: a `??` fallback here
-    // is an unreachable branch that the coverage tool counts against us.
-    sum += WEIGHTS[i]! * (TRANSLITERATION[vin[i]!] ?? 0);
+    const character = vin.charAt(i);
+    const value = TRANSLITERATION[character];
+    const weight = required(WEIGHTS.at(i), `VIN weight at index ${i}`);
+
+    // `charAt` returns an empty string when out of bounds. `computeCheckDigit`
+    // is called with validated VINs, so this fallback is defensive only.
+    sum += weight * (value ?? 0);
   }
   const mod = sum % 11;
   return mod === 10 ? 'X' : String(mod);

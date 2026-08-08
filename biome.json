@@ -35,16 +35,6 @@
   },
   "overrides": [
     {
-      "includes": ["src/domain/shared/vin.ts"],
-      "linter": {
-        "rules": {
-          "style": {
-            "noNonNullAssertion": "off"
-          }
-        }
-      }
-    },
-    {
       "includes": ["tests/**", "demo.ts"],
       "linter": {
         "rules": {
