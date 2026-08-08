@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { DomainEvent, InventoryItemInput, ShowroomPolicy } from '../src/index';
+import type { DomainEvent, InventoryItemInput, ShowroomPolicy } from '../src';
 import {
   ConfiguratorService,
   Customer,
@@ -15,7 +15,7 @@ import {
   TimeSlot,
   unwrap,
   VIN,
-} from '../src/index';
+} from '../src';
 import { buildAuroraSedan, FakeClock, vinWithCheckDigit } from './fixtures';
 
 const vehicle = buildAuroraSedan();

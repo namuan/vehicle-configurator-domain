@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { DomainEvent } from '../src/index';
-import { Configuration, ConfiguratorService, Money, Option, VehicleDefinition } from '../src/index';
+import type { DomainEvent } from '../src';
+import { Configuration, ConfiguratorService, Money, Option, VehicleDefinition } from '../src';
 import { buildAuroraSedan } from './fixtures';
 
 const vehicle = buildAuroraSedan();

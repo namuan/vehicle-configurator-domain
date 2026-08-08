@@ -13,7 +13,7 @@ import {
   unwrap,
   VehicleDefinition,
   VIN,
-} from './src/index';
+} from './src';
 
 function buildAuroraSedan(): VehicleDefinition {
   return new VehicleDefinition({

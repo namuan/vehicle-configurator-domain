@@ -123,8 +123,11 @@ npm run format      # biome format --write .
 Every check must pass before anything reaches the remote. Run them all with one command:
 
 ```bash
-npm run verify   # typecheck → biome → knip → test → coverage (100% enforced)
+npm run verify   # typecheck → biome → imports → knip → test → coverage (100% enforced)
 ```
+
+Relative imports must use the **directory path** (`'../src'`), not an explicit
+`'../src/index'` — `scripts/check-imports.mjs` enforces this in `verify` and CI.
 
 The **pre-push hook** runs `verify` automatically on every `git push` and aborts the push on
 any failure. Install it once per clone:

@@ -17,7 +17,7 @@ import {
   TimeSlot,
   unwrap,
   VIN,
-} from '../src/index';
+} from '../src';
 import { buildAuroraSedan, vinWithCheckDigit } from './fixtures';
 
 const vehicle = buildAuroraSedan();

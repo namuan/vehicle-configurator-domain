@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { computeCheckDigit, Money, TimeSlot, VIN } from '../src/index';
+import { computeCheckDigit, Money, TimeSlot, VIN } from '../src';
 
 describe('Money', () => {
   it('stores amounts in integer cents', () => {

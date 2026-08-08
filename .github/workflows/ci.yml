@@ -29,6 +29,9 @@ jobs:
       - name: Lint + format check (biome)
         run: npm run lint
 
+      - name: Import path check
+        run: npm run check:imports
+
       - name: Dead-code check (knip)
         run: npm run knip
 
