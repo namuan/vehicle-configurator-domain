@@ -1,0 +1,21 @@
+{
+  "name": "vehicle-configurator-domain",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Pure TypeScript domain model for a vehicle configurator and showroom — no frameworks, no I/O.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test \"dist/tests/*.test.js\"",
+    "demo": "npm run build && node dist/demo.js",
+    "clean": "rm -rf dist"
+  },
+  "devDependencies": {
+    "@types/node": "26.1.2",
+    "typescript": "^5.6.0"
+  }
+}

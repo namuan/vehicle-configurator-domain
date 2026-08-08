@@ -1,0 +1,144 @@
+# Vehicle Configurator & Showroom
+
+> A dependency-free TypeScript domain model for a car configurator and dealership
+> showroom. No frameworks, no persistence, no I/O — just the business rules,
+> expressed as entities, value objects, aggregates, and domain services.
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-blue)
+![Tests](https://img.shields.io/badge/tests-40%20passing-brightgreen)
+
+## Features
+
+- **Configurator** — build a vehicle from option groups (color, wheels,
+  packages…), enforce compatibility rules, compute prices, freeze the result.
+- **Showroom** — stock management with a strict `available → reserved → sold`
+  lifecycle, policy-aligned test-drive bookings, time-boxed reservations, and
+  purchase orders.
+- **Pure domain** — every dependency (ids, clock, event publisher) is injected;
+  no framework, no I/O, fully deterministic and unit-testable.
+- **`Result` over exceptions** — business failures are returned as typed
+  `{ code, message, details }` errors; only programming errors throw.
+- **Invariant enforcement** — broken catalog definitions, invalid VINs, illegal
+  state transitions, and currency mixing are all rejected at the boundary.
+
+## Project structure
+
+```
+src/
+├── domain/
+│   ├── shared/            # Building blocks
+│   │   ├── money.ts       #   Money value object (integer cents)
+│   │   ├── vin.ts         #   VIN with FMVSS-115 check-digit validation
+│   │   ├── time-slot.ts   #   Half-open appointment interval
+│   │   ├── result.ts      #   ok()/fail() result type
+│   │   ├── errors.ts      #   DomainError { code, message, details }
+│   │   └── entity.ts      #   Entity / AggregateRoot + event recording
+│   ├── configurator/      # Vehicle configuration domain
+│   │   ├── vehicle.ts     #   VehicleDefinition, OptionGroup, Option
+│   │   ├── constraints.ts #   requires/excludes rules + cardinality checks
+│   │   ├── price-calculator.ts
+│   │   ├── configuration.ts      # Configuration aggregate
+│   │   └── configurator-service.ts
+│   └── showroom/          # Dealership domain
+│       ├── inventory.ts   #   Showroom aggregate + InventoryItem lifecycle
+│       ├── test-drive.ts  #   Booking state machine
+│       ├── reservation.ts #   Time-boxed hold with clock-driven expiry
+│       ├── purchase-order.ts
+│       ├── customer.ts
+│       └── showroom-service.ts
+├── index.ts               # Public exports
+tests/                     # node:test suites + fixtures
+demo.ts                    # End-to-end walkthrough
+```
+
+## Concepts
+
+### Shared building blocks (`src/domain/shared`)
+
+| Type            | Role                                                                 |
+|-----------------|----------------------------------------------------------------------|
+| `Money`         | Immutable amount stored as integer cents; cross-currency ops throw.  |
+| `VIN`           | Validated 17-char VIN incl. FMVSS-115 check digit (returns `Result`).|
+| `TimeSlot`      | Half-open `[start, end)` interval with overlap/contains checks.      |
+| `DomainError`   | Serializable `{ code, message, details }` — never thrown for business outcomes. |
+| `Result<T>`     | `ok(value) | fail(error)` — business failures are returned, not thrown. |
+| `Entity` / `AggregateRoot` | Identity + in-memory domain-event recording (`drainEvents()`). |
+
+### Configurator (`src/domain/configurator`)
+
+- **`VehicleDefinition`** — an immutable catalog model (SKU, base price,
+  option groups, options, compatibility constraints). Its constructor rejects
+  structurally broken definitions (duplicate codes, unknown group refs,
+  `maxSelections` > group size, constraints pointing at missing options).
+- **`OptionGroup` / `Option`** — e.g. *Exterior color* (exactly 1), *Packages*
+  (0–2), each option bound to a group with a price.
+- **Constraints** — directional rules: `requires` (tow package ⇒ tow hitch)
+  and `excludes` (sport ⇎ comfort), evaluated into `ConstraintViolation[]`.
+- **`Configuration`** — the aggregate root. Mutable while being built,
+  freezes on `finalize()`. Emits `configuration.option-selected/-deselected/
+  finalized` events. `toSnapshot()` yields an immutable `ConfigurationSnapshot`.
+- **`ConfiguratorService`** — orchestration: id/clock injection, validation
+  reports, pricing breakdowns, event publishing.
+
+### Showroom (`src/domain/showroom`)
+
+- **`Showroom`** — the dealership aggregate: owns inventory, test drives,
+  reservations, and orders.
+- **`InventoryItem`** — one physical vehicle with a lifecycle state machine:
+  `available → reserved → sold` (terminal), enforced via `transitionTo`.
+- **`TestDriveBooking`** — `requested → confirmed → completed/cancelled`,
+  booked against policy-aligned 30-minute slots on open weekdays.
+- **`Reservation`** — time-boxed hold (`active → fulfilled/expired/cancelled`);
+  expiry is checked against an injected clock.
+- **`PurchaseOrder`** — binds a customer + finalized configuration snapshot
+  (+ optional stock VIN for lot sales); `confirmed → paid → delivered`.
+- **`ShowroomService`** — policies (slot grid, hold duration), cross-aggregate
+  rules (no booking on reserved cars, no double-selling), customer registry
+  (swap for a repository in a real app).
+
+## Conventions
+
+- **Business failures return `Result`, programming errors throw.** e.g.
+  `selectOption` returns a `Result` for "already selected"; a `Money` mismatch
+  throws because it's a bug.
+- **Time is injected.** Aggregates/services take a `now: () => Date`, so
+  expiry and slot logic is fully deterministic in tests (`tests/fixtures.ts`
+  ships a `FakeClock`).
+- **Events are drained, not thrown around.** Every aggregate records events;
+  services collect and hand them to an injectable `EventPublisher`.
+
+## Getting started
+
+Requires **Node.js ≥ 18** (uses `node:test`).
+
+```bash
+npm install
+npm run typecheck   # strict tsc
+npm test            # build + node:test
+npm run demo        # run the end-to-end walkthrough
+```
+
+### Quick example
+
+```ts
+import { Money, VehicleDefinition, ConfiguratorService, unwrap } from './src';
+
+const vehicle = new VehicleDefinition({ /* sku, basePrice, optionGroups, options */ });
+
+const configurator = new ConfiguratorService();
+const configuration = configurator.createConfiguration(vehicle);
+
+unwrap(configurator.selectOption(configuration, 'EXT_RED'));
+unwrap(configurator.selectOption(configuration, 'WHEEL_20'));
+
+configurator.report(configuration); // { isValid, violations, totalPrice }
+unwrap(configurator.finalize(configuration)); // freeze — can no longer be modified
+```
+
+See `demo.ts` for the full journey: configure → fix constraint violation →
+price → finalize → stock → test drive → reservation → order.
+
+## License
+
+[MIT](LICENSE) © [namuan](https://github.com/namuan)
