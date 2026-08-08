@@ -22,6 +22,9 @@ export class DomainError {
   }
 
   toString(): string {
-    return `${this.code}: ${this.message}`;
+    const summary = `${this.code}: ${this.message}`;
+    return Object.keys(this.details).length === 0
+      ? summary
+      : `${summary}\nDetails: ${JSON.stringify(this.details)}`;
   }
 }

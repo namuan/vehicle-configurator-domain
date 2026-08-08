@@ -1,109 +1,147 @@
 /**
- * End-to-end walkthrough: configure a vehicle, validate it, book a test
- * drive, reserve a stock car, and place an order — pure domain, no I/O.
+ * Customer journey: browse a seeded catalogue, configure two vehicles, review
+ * a cart, select a dealer, provide contact details, and submit an enquiry.
  *
  * Run: npm run demo
  */
-import { ConfiguratorService, Money, ShowroomService, unwrap, VIN } from './src';
-import { buildAuroraSedan, vinWithCheckDigit } from './tests/fixtures';
+import {
+  ConfiguratorService,
+  Money,
+  Option,
+  ShowroomService,
+  unwrap,
+  VehicleDefinition,
+} from './src';
 
-const fmtMoney = (m: Money): string => m.toString();
+const fmtMoney = (money: Money): string => money.toString();
 
 function main(): void {
-  const vehicle = buildAuroraSedan();
-  const configurator = new ConfiguratorService();
-  const showroomService = new ShowroomService();
+  const configurator = new ConfiguratorService({ idFactory: sequence('cfg') });
+  const showroomService = new ShowroomService({ idFactory: sequence('id') });
 
-  console.log('== 1. Configure the vehicle =====================================');
-  const configuration = configurator.createConfiguration(vehicle);
+  // The online showroom catalogue contains several configurable models.
+  const catalogue = [buildAuroraSedan(), buildAuroraTrail()] as const;
+  const cart = showroomService.createCart();
 
-  unwrap(configurator.selectOption(configuration, 'EXT_RED'));
-  unwrap(configurator.selectOption(configuration, 'WHEEL_20'));
-  unwrap(configurator.selectOption(configuration, 'INT_WHITE'));
-  unwrap(configurator.selectOption(configuration, 'PKG_TOW')); // <- needs the hitch!
-
-  const report = configurator.report(configuration);
-  console.log('After selecting PKG_TOW without the hitch:');
-  for (const violation of report.violations) {
-    console.log(`  ✗ [${violation.code}] ${violation.message}`);
+  console.log('== 1. Browse the showroom =======================================');
+  for (const vehicle of catalogue) {
+    console.log(`  ${vehicle.modelYear} ${vehicle.make} ${vehicle.model} ${vehicle.trim}`);
   }
 
-  unwrap(configurator.selectOption(configuration, 'ACC_TOW_HITCH'));
-  console.log('After adding ACC_TOW_HITCH:');
-  console.log(`  ✓ configuration valid, total ${fmtMoney(configuration.totalPrice())}`);
+  console.log('\n== 2. Configure the Aurora Sedan =================================');
+  const sedan = configurator.createConfiguration(catalogue[0]);
+  unwrap(configurator.selectOption(sedan, 'EXT_BLACK'));
+  unwrap(configurator.selectOption(sedan, 'WHEEL_20'));
+  unwrap(configurator.selectOption(sedan, 'INT_WHITE'));
+  // The customer changes their mind about the paint before saving the build.
+  unwrap(configurator.deselectOption(sedan, 'EXT_BLACK'));
+  unwrap(configurator.selectOption(sedan, 'EXT_RED'));
+  showPrice(sedan);
+  unwrap(configurator.finalize(sedan));
+  unwrap(showroomService.addToCart(cart, sedan));
+  console.log('  ✓ Sedan saved to cart');
 
-  const breakdown = configuration.priceBreakdown();
-  for (const line of breakdown.optionLines) {
-    console.log(`    ${line.optionName.padEnd(28)} ${fmtMoney(line.price).padStart(12)}`);
+  console.log('\n== 3. Back to the showroom: configure the Aurora Trail ==========');
+  const trail = configurator.createConfiguration(catalogue[1]);
+  unwrap(configurator.selectOption(trail, 'EXT_GREEN'));
+  unwrap(configurator.selectOption(trail, 'WHEEL_19'));
+  unwrap(configurator.selectOption(trail, 'INT_CHARCOAL'));
+  unwrap(configurator.selectOption(trail, 'PKG_ADVENTURE'));
+  showPrice(trail);
+  unwrap(configurator.finalize(trail));
+  unwrap(showroomService.addToCart(cart, trail));
+  console.log('  ✓ Trail saved to cart');
+
+  console.log('\n== 4. Review cart ===============================================');
+  for (const line of cart.lines()) {
+    console.log(`  ${line.configuration.vehicleSku}: ${fmtMoney(line.configuration.total)}`);
   }
-  console.log(`    ${'Base vehicle'.padEnd(28)} ${fmtMoney(breakdown.basePrice).padStart(12)}`);
-  console.log(`    ${'TOTAL'.padEnd(28)} ${fmtMoney(breakdown.total).padStart(12)}`);
+  console.log(`  Cart total: ${fmtMoney(cart.total()!)} (${cart.lines().length} vehicles)`);
 
-  unwrap(configurator.finalize(configuration));
-  console.log('  ✓ configuration finalized (frozen)');
+  console.log('\n== 5. Select dealer =============================================');
+  const dealers = [
+    showroomService.createShowroom('Aurora Downtown', '1 Market Street'),
+    showroomService.createShowroom('Aurora West', '42 Sunset Boulevard'),
+  ];
+  for (const dealer of dealers) console.log(`  ${dealer.name} — ${dealer.location}`);
+  const selectedDealer = dealers[1]!;
+  unwrap(showroomService.selectDealer(cart, selectedDealer));
+  console.log(`  ✓ Selected ${selectedDealer.name}`);
 
-  // -------------------------------------------------------------------------
-  console.log('\n== 2. Showroom: stock, test drive, reservation ===================');
-  const showroom = showroomService.createShowroom('Aurora Downtown', '1 Market Street');
-  const ada = showroomService.registerCustomer('Ada Lovelace', 'ada@example.com');
-
-  const stockA = unwrap(
-    showroomService.addStock(showroom, {
-      vin: VIN.parse('1M8GDM9AXKP042788'),
-      vehicle,
-      isNew: true,
-      odometerMiles: 0,
-      askingPrice: Money.of(48200),
-    }),
+  console.log('\n== 6. Enter personal details and submit =========================');
+  const customer = showroomService.registerCustomer(
+    'Ada Lovelace',
+    'ada@example.com',
+    '+1 555 0100',
   );
-  const stockB = unwrap(
-    showroomService.addStock(showroom, {
-      vin: vinWithCheckDigit('5YJ3E1EA', 'K1234567'),
-      vehicle,
-      isNew: false,
-      odometerMiles: 12400,
-      askingPrice: Money.of(41500),
-    }),
-  );
-  console.log(
-    `  Stock: ${stockA.vin.value} (${stockA.currentStatus}), ${stockB.vin.value} (${stockB.currentStatus})`,
-  );
+  const submission = unwrap(showroomService.submitCart(cart, selectedDealer, customer.id));
+  console.log(`  ✓ Submitted ${submission.lines.length} configurations to ${selectedDealer.name}`);
+  console.log(`  Contact: ${submission.customer.name} <${submission.customer.email}>`);
+  console.log(`  Total requested: ${fmtMoney(submission.total)}`);
 
-  const nextMonday = nextWeekday(1);
-  const slot = showroomService.generateSlots(nextMonday)[0]!;
-  const booking = unwrap(showroomService.bookTestDrive(showroom, ada.id, stockA.id, slot));
-  console.log(
-    `  Test drive booked: ${stockA.vin.value} @ ${slot.start.toISOString()} [${booking.currentStatus}]`,
-  );
-
-  const reservation = unwrap(showroomService.reserve(showroom, ada.id, stockB.id));
-  console.log(`  Reserved ${stockB.vin.value} until ${reservation.expiresAt.toISOString()}`);
-
-  unwrap(showroomService.confirmReservation(showroom, reservation.id));
-  console.log(`  Reservation confirmed → ${stockB.vin.value} is now ${stockB.currentStatus}`);
-
-  // -------------------------------------------------------------------------
-  console.log('\n== 3. Order ======================================================');
-  const order = unwrap(showroomService.placeOrder(showroom, ada.id, configuration));
-  console.log(
-    `  Factory order ${order.id} placed for ${fmtMoney(order.total)} [${order.currentStatus}]`,
-  );
-  unwrap(order.markPaid());
-  unwrap(order.markDelivered());
-  console.log(`  Order fulfilled: [${order.currentStatus}]`);
-
-  console.log('\nDone — all state changes were pure domain operations.');
+  console.log('\nDone — the dealer received an enquiry, not a confirmed purchase order.');
 }
 
-function nextWeekday(isoDay: number): Date {
-  const today = new Date();
-  const days = (isoDay - isoWeekday(today) + 7) % 7 || 7;
-  return new Date(today.getFullYear(), today.getMonth(), today.getDate() + days);
+function showPrice(configuration: ReturnType<ConfiguratorService['createConfiguration']>): void {
+  const price = configuration.priceBreakdown();
+  console.log(`  MSRP:              ${fmtMoney(price.basePrice)}`);
+  console.log(`  Delivery charge:   ${fmtMoney(price.deliveryCharge)}`);
+  for (const line of price.optionLines) {
+    console.log(`  ${line.optionName.padEnd(18)} ${fmtMoney(line.price)}`);
+  }
+  console.log(`  Total:             ${fmtMoney(price.total)}`);
 }
 
-function isoWeekday(date: Date): number {
-  const jsDay = date.getDay();
-  return jsDay === 0 ? 7 : jsDay;
+function sequence(prefix: string): () => string {
+  let next = 0;
+  return () => `${prefix}-${++next}`;
+}
+
+function buildAuroraSedan(): VehicleDefinition {
+  return new VehicleDefinition({
+    sku: 'AUR-SEDAN-LR-2025',
+    make: 'Aurora',
+    model: 'Sedan',
+    trim: 'Long Range',
+    modelYear: 2025,
+    basePrice: Money.of(45000),
+    deliveryCharge: Money.of(1395),
+    optionGroups: [
+      { code: 'EXT', name: 'Exterior colour', minSelections: 1, maxSelections: 1 },
+      { code: 'WHEELS', name: 'Wheels', minSelections: 1, maxSelections: 1 },
+      { code: 'INT', name: 'Interior', minSelections: 1, maxSelections: 1 },
+    ],
+    options: [
+      new Option('EXT_BLACK', 'Black paint', Money.of(0), 'EXT'),
+      new Option('EXT_RED', 'Red paint', Money.of(1500), 'EXT'),
+      new Option('WHEEL_20', '20-inch sport wheels', Money.of(2500), 'WHEELS'),
+      new Option('INT_WHITE', 'White interior', Money.of(1000), 'INT'),
+    ],
+  });
+}
+
+function buildAuroraTrail(): VehicleDefinition {
+  return new VehicleDefinition({
+    sku: 'AUR-TRAIL-AWD-2025',
+    make: 'Aurora',
+    model: 'Trail',
+    trim: 'All Wheel Drive',
+    modelYear: 2025,
+    basePrice: Money.of(52000),
+    deliveryCharge: Money.of(1695),
+    optionGroups: [
+      { code: 'EXT', name: 'Exterior colour', minSelections: 1, maxSelections: 1 },
+      { code: 'WHEELS', name: 'Wheels', minSelections: 1, maxSelections: 1 },
+      { code: 'INT', name: 'Interior', minSelections: 1, maxSelections: 1 },
+      { code: 'PKG', name: 'Packages', minSelections: 0, maxSelections: 1 },
+    ],
+    options: [
+      new Option('EXT_GREEN', 'Forest green paint', Money.of(750), 'EXT'),
+      new Option('WHEEL_19', '19-inch trail wheels', Money.of(0), 'WHEELS'),
+      new Option('INT_CHARCOAL', 'Charcoal interior', Money.of(0), 'INT'),
+      new Option('PKG_ADVENTURE', 'Adventure package', Money.of(2200), 'PKG'),
+    ],
+  });
 }
 
 main();

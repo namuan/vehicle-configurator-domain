@@ -160,6 +160,7 @@ describe('Showroom aggregate edges', () => {
       vehicleSku: 'AUR-SEDAN-LR-2025',
       optionCodes: ['EXT_BLACK'],
       basePrice: Money.of(45_000),
+      deliveryCharge: Money.cents(0),
       optionsTotal: Money.cents(0),
       total: Money.of(45_000),
     };
@@ -287,6 +288,7 @@ describe('PurchaseOrder state machine edges', () => {
     vehicleSku: 'AUR-SEDAN-LR-2025',
     optionCodes: ['EXT_BLACK'],
     basePrice: Money.of(45_000),
+    deliveryCharge: Money.cents(0),
     optionsTotal: Money.cents(0),
     total: Money.of(45_000),
   };

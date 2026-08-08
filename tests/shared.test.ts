@@ -179,9 +179,11 @@ describe('DomainError', () => {
     assert.deepEqual(err.details, {});
   });
 
-  it('serializes to "CODE: message"', () => {
+  it('serializes its code, message, and any structured details', () => {
+    assert.equal(new DomainError('X.CODE', 'message').toString(), 'X.CODE: message');
+
     const err = new DomainError('X.CODE', 'message', { extra: 1 });
-    assert.equal(err.toString(), 'X.CODE: message');
+    assert.equal(err.toString(), 'X.CODE: message\nDetails: {"extra":1}');
     assert.deepEqual(err.details, { extra: 1 });
   });
 });

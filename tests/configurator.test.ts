@@ -61,6 +61,14 @@ describe('VehicleDefinition invariants', () => {
       () => new VehicleDefinition({ ...base, basePrice: Money.of(-1) }),
       /VEHICLE\.NEGATIVE_BASE_PRICE/,
     );
+    assert.throws(
+      () => new VehicleDefinition({ ...base, deliveryCharge: Money.of(-1) }),
+      /VEHICLE\.NEGATIVE_DELIVERY_CHARGE/,
+    );
+    assert.throws(
+      () => new VehicleDefinition({ ...base, deliveryCharge: Money.of(1, 'EUR') }),
+      /VEHICLE\.DELIVERY_CURRENCY_MISMATCH/,
+    );
   });
 
   it('rejects duplicate group codes', () => {
@@ -267,6 +275,28 @@ describe('Configuration', () => {
     assert.equal(breakdown.basePrice.amountCents, 4_500_000);
     assert.equal(breakdown.optionsTotal.amountCents, 500_000); // 1_500 + 2_500 + 1_000 dollars
     assert.equal(configuration.totalPrice().amountCents, 5_000_000);
+    assert.equal(breakdown.deliveryCharge.amountCents, 0);
+  });
+
+  it('includes delivery charges in the breakdown and snapshot', () => {
+    const deliveryVehicle = new VehicleDefinition({
+      sku: 'X-DELIVERY',
+      make: 'A',
+      model: 'B',
+      trim: 'C',
+      modelYear: 2025,
+      basePrice: Money.of(100),
+      deliveryCharge: Money.of(10),
+      optionGroups: [{ code: 'G', name: 'Group', minSelections: 1, maxSelections: 1 }],
+      options: [new Option('OPT', 'Option', Money.of(5), 'G')],
+    });
+    const configuration = service.createConfiguration(deliveryVehicle);
+    assert.ok(service.selectOption(configuration, 'OPT').ok);
+
+    const breakdown = configuration.priceBreakdown();
+    assert.equal(breakdown.deliveryCharge.amountCents, 1_000);
+    assert.equal(breakdown.total.amountCents, 11_500);
+    assert.equal(configuration.toSnapshot().deliveryCharge.amountCents, 1_000);
   });
 
   it('enforces requires-constraints', () => {

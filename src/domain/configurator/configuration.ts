@@ -30,6 +30,7 @@ export interface ConfigurationSnapshot {
   readonly vehicleSku: string;
   readonly optionCodes: readonly string[];
   readonly basePrice: Money;
+  readonly deliveryCharge: Money;
   readonly optionsTotal: Money;
   readonly total: Money;
 }
@@ -153,6 +154,7 @@ export class Configuration extends AggregateRoot<string> {
       vehicleSku: this.vehicle.sku,
       optionCodes: [...this.selectedCodes],
       basePrice: breakdown.basePrice,
+      deliveryCharge: breakdown.deliveryCharge,
       optionsTotal: breakdown.optionsTotal,
       total: breakdown.total,
     };

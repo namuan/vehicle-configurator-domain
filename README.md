@@ -10,8 +10,10 @@
 
 ## Features
 
-- **Configurator** — build a vehicle from option groups (color, wheels, packages…), enforce compatibility rules, compute
-  prices, freeze the result.
+- **Configurator** — build a vehicle from option groups (color, wheels, packages…), enforce compatibility rules, show
+  MSRP + delivery + option pricing, and freeze the result.
+- **Cart & dealer enquiry** — collect multiple finalized configurations, select a dealer, then submit the cart and
+  contact details as an enquiry (without prematurely creating a purchase order).
 - **Showroom** — stock management with a strict `available → reserved → sold`
   lifecycle, policy-aligned test-drive bookings, time-boxed reservations, and purchase orders.
 - **Pure domain** — every dependency (ids, clock, event publisher) is injected; no framework, no I/O, fully
@@ -45,6 +47,7 @@ src/
 │       ├── test-drive.ts  #   Booking state machine
 │       ├── reservation.ts #   Time-boxed hold with clock-driven expiry
 │       ├── purchase-order.ts
+│       ├── cart.ts         # Multi-configuration cart and dealer enquiry payload
 │       ├── customer.ts
 │       └── showroom-service.ts
 ├── index.ts               # Public exports
@@ -67,9 +70,9 @@ demo.ts                    # End-to-end walkthrough
 
 ### Configurator (`src/domain/configurator`)
 
-- **`VehicleDefinition`** — an immutable catalog model (SKU, base price, option groups, options, compatibility
-  constraints). Its constructor rejects structurally broken definitions (duplicate codes, unknown group refs,
-  `maxSelections` > group size, constraints pointing at missing options).
+- **`VehicleDefinition`** — an immutable catalog model (SKU, MSRP, delivery charge, option groups, options,
+  compatibility constraints). Its constructor rejects structurally broken definitions (duplicate codes, unknown group
+  refs, `maxSelections` > group size, constraints pointing at missing options).
 - **`OptionGroup` / `Option`** — e.g. *Exterior color* (exactly 1), *Packages*
   (0–2), each option bound to a group with a price.
 - **Constraints** — directional rules: `requires` (tow package ⇒ tow hitch)
@@ -90,8 +93,11 @@ demo.ts                    # End-to-end walkthrough
   clock.
 - **`PurchaseOrder`** — binds a customer + finalized configuration snapshot (+ optional stock VIN for lot sales);
   `confirmed → paid → delivered`.
+- **`Cart`** — accepts only finalized configurations in one currency, captures the chosen `Showroom` as dealer, and
+  becomes immutable once submitted. Its immutable `CartSubmission` carries every configuration and the customer's
+  contact details.
 - **`ShowroomService`** — policies (slot grid, hold duration), cross-aggregate rules (no booking on reserved cars, no
-  double-selling), customer registry (swap for a repository in a real app).
+  double-selling), cart/dealer-enquiry orchestration, and a customer registry (swap for a repository in a real app).
 
 ## Conventions
 
@@ -160,8 +166,8 @@ configurator.report(configuration); // { isValid, violations, totalPrice }
 unwrap(configurator.finalize(configuration)); // freeze — can no longer be modified
 ```
 
-See `demo.ts` for the full journey: configure → fix constraint violation → price → finalize → stock → test drive →
-reservation → order.
+See `demo.ts` for the full journey: browse a seeded catalog → configure and price two vehicles → save each to a cart
+→ select a seeded dealer → enter contact details → submit the complete enquiry.
 
 ## License
 

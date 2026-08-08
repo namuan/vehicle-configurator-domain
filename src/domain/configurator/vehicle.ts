@@ -1,5 +1,5 @@
 import { DomainError } from '../shared/errors';
-import type { Money } from '../shared/money';
+import { Money } from '../shared/money';
 import type { OptionConstraint } from './constraints';
 
 const OPTION_CODE_PATTERN = /^[A-Z0-9][A-Z0-9._-]{1,31}$/;
@@ -53,6 +53,8 @@ export interface VehicleDefinitionInput {
   readonly trim: string;
   readonly modelYear: number;
   readonly basePrice: Money;
+  /** Mandatory destination/delivery charge for this vehicle configuration. */
+  readonly deliveryCharge?: Money;
   readonly optionGroups: readonly OptionGroup[];
   readonly options: readonly Option[];
   /** Compatibility rules between options; optional. */
@@ -71,6 +73,7 @@ export class VehicleDefinition {
   readonly trim: string;
   readonly modelYear: number;
   readonly basePrice: Money;
+  readonly deliveryCharge: Money;
   readonly optionGroups: readonly OptionGroup[];
   readonly options: readonly Option[];
   readonly constraints: readonly OptionConstraint[];
@@ -87,6 +90,7 @@ export class VehicleDefinition {
     this.trim = input.trim;
     this.modelYear = input.modelYear;
     this.basePrice = input.basePrice;
+    this.deliveryCharge = input.deliveryCharge ?? Money.cents(0, input.basePrice.currency);
     this.optionGroups = input.optionGroups;
     this.options = input.options;
     this.constraints = input.constraints ?? [];
@@ -124,6 +128,12 @@ function validateInvariants(input: VehicleDefinitionInput): void {
   }
   if (input.basePrice.isNegative) {
     err('VEHICLE.NEGATIVE_BASE_PRICE', 'Base price must not be negative');
+  }
+  if (input.deliveryCharge?.isNegative) {
+    err('VEHICLE.NEGATIVE_DELIVERY_CHARGE', 'Delivery charge must not be negative');
+  }
+  if (input.deliveryCharge && input.deliveryCharge.currency !== input.basePrice.currency) {
+    err('VEHICLE.DELIVERY_CURRENCY_MISMATCH', 'Delivery charge must use the base price currency');
   }
 
   const groupCodes = new Set<string>();

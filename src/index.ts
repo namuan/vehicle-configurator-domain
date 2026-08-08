@@ -38,6 +38,16 @@ export type { VINValidationFailure } from './domain/shared/vin';
 export { computeCheckDigit, VIN } from './domain/shared/vin';
 
 // ---- Showroom --------------------------------------------------------------
+export type {
+  CartCustomer,
+  CartDealerSelected,
+  CartLine,
+  CartLineAdded,
+  CartStatus,
+  CartSubmission,
+  CartSubmitted,
+} from './domain/showroom/cart';
+export { Cart } from './domain/showroom/cart';
 export { Customer } from './domain/showroom/customer';
 export type {
   InventoryAdded,

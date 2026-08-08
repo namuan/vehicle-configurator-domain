@@ -9,7 +9,9 @@ export interface PriceLine {
 
 /** Immutable pricing summary; base + selected options. */
 export interface PriceBreakdown {
+  /** Manufacturer's suggested retail price before delivery and options. */
   readonly basePrice: Money;
+  readonly deliveryCharge: Money;
   readonly optionLines: readonly PriceLine[];
   readonly optionsTotal: Money;
   readonly total: Money;
@@ -38,8 +40,9 @@ export function calculatePrice(
 
   return {
     basePrice: vehicle.basePrice,
+    deliveryCharge: vehicle.deliveryCharge,
     optionLines,
     optionsTotal,
-    total: vehicle.basePrice.plus(optionsTotal),
+    total: vehicle.basePrice.plus(vehicle.deliveryCharge).plus(optionsTotal),
   };
 }
