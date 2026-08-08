@@ -1,21 +1,21 @@
-import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import type { DomainEvent, InventoryItemInput, ShowroomPolicy } from '../src/index';
 import {
   ConfiguratorService,
-  ShowroomService,
-  DEFAULT_SHOWROOM_POLICY,
-  TimeSlot,
-  Money,
-  VIN,
-  InventoryItem,
-  Showroom,
-  TestDriveBooking,
-  Reservation,
-  PurchaseOrder,
   Customer,
+  DEFAULT_SHOWROOM_POLICY,
+  InventoryItem,
+  Money,
+  PurchaseOrder,
+  Reservation,
+  Showroom,
+  ShowroomService,
+  TestDriveBooking,
+  TimeSlot,
+  unwrap,
+  VIN,
 } from '../src/index';
-import type { DomainEvent, ShowroomPolicy, InventoryItemInput } from '../src/index';
-import { unwrap } from '../src/index';
 import { buildAuroraSedan, FakeClock, vinWithCheckDigit } from './fixtures';
 
 const vehicle = buildAuroraSedan();
@@ -345,17 +345,14 @@ describe('Orders', () => {
 
 describe('InventoryItem construction and transitions', () => {
   function item(overrides: Partial<InventoryItemInput> = {}) {
-    return new InventoryItem(
-      'inv-edge',
-      {
-        vin: VIN.parse('1M8GDM9AXKP042788'),
-        vehicle,
-        isNew: true,
-        odometerMiles: 0,
-        askingPrice: Money.of(48_200),
-        ...overrides,
-      },
-    );
+    return new InventoryItem('inv-edge', {
+      vin: VIN.parse('1M8GDM9AXKP042788'),
+      vehicle,
+      isNew: true,
+      odometerMiles: 0,
+      askingPrice: Money.of(48_200),
+      ...overrides,
+    });
   }
 
   it('rejects invalid odometer readings', () => {
@@ -459,11 +456,28 @@ describe('Showroom aggregate edges', () => {
     assert.ok(!dupDrive.ok);
     if (!dupDrive.ok) assert.equal(dupDrive.error.code, 'TEST_DRIVE.DUPLICATE');
     assert.equal(showroom.testDriveById('b1')?.customerId, 'c1');
-    assert.deepEqual(showroom.testDrivesFor('i1').map((b) => b.id), ['b1']);
+    assert.deepEqual(
+      showroom.testDrivesFor('i1').map((b) => b.id),
+      ['b1'],
+    );
 
-    const hold = new Reservation('r1', 'c1', 'i1', new Date('2025-01-06T08:00:00'), new Date('2025-01-07T08:00:00'));
+    const hold = new Reservation(
+      'r1',
+      'c1',
+      'i1',
+      new Date('2025-01-06T08:00:00'),
+      new Date('2025-01-07T08:00:00'),
+    );
     assert.ok(showroom.addReservation(hold).ok);
-    const dupHold = showroom.addReservation(new Reservation('r1', 'c2', 'i2', new Date('2025-01-06T08:00:00'), new Date('2025-01-07T08:00:00')));
+    const dupHold = showroom.addReservation(
+      new Reservation(
+        'r1',
+        'c2',
+        'i2',
+        new Date('2025-01-06T08:00:00'),
+        new Date('2025-01-07T08:00:00'),
+      ),
+    );
     assert.ok(!dupHold.ok);
     if (!dupHold.ok) assert.equal(dupHold.error.code, 'RESERVATION.DUPLICATE');
     assert.equal(showroom.reservationById('r1')?.inventoryId, 'i1');
@@ -477,14 +491,36 @@ describe('Showroom aggregate edges', () => {
       optionsTotal: Money.cents(0),
       total: Money.of(45_000),
     };
-    const order = new PurchaseOrder('o1', 'c1', snapshot, undefined, snapshot.total, new Date('2025-01-06T08:00:00'));
+    const order = new PurchaseOrder(
+      'o1',
+      'c1',
+      snapshot,
+      undefined,
+      snapshot.total,
+      new Date('2025-01-06T08:00:00'),
+    );
     assert.ok(showroom.addOrder(order).ok);
-    const dupOrder = showroom.addOrder(new PurchaseOrder('o1', 'c2', snapshot, undefined, snapshot.total, new Date('2025-01-06T08:00:00')));
+    const dupOrder = showroom.addOrder(
+      new PurchaseOrder(
+        'o1',
+        'c2',
+        snapshot,
+        undefined,
+        snapshot.total,
+        new Date('2025-01-06T08:00:00'),
+      ),
+    );
     assert.ok(!dupOrder.ok);
     if (!dupOrder.ok) assert.equal(dupOrder.error.code, 'ORDER.DUPLICATE');
     assert.equal(showroom.orderById('o1')?.customerId, 'c1');
-    assert.deepEqual(showroom.ordersForCustomer('c1').map((o) => o.id), ['o1']);
-    assert.deepEqual(showroom.ordersForCustomer('ghost').map((o) => o.id), []);
+    assert.deepEqual(
+      showroom.ordersForCustomer('c1').map((o) => o.id),
+      ['o1'],
+    );
+    assert.deepEqual(
+      showroom.ordersForCustomer('ghost').map((o) => o.id),
+      [],
+    );
   });
 });
 
@@ -526,7 +562,13 @@ describe('Reservation state machine edges', () => {
   it('rejects an inverted hold window', () => {
     assert.throws(
       () =>
-        new Reservation('r', 'c1', 'i1', new Date('2025-01-07T08:00:00'), new Date('2025-01-06T08:00:00')),
+        new Reservation(
+          'r',
+          'c1',
+          'i1',
+          new Date('2025-01-07T08:00:00'),
+          new Date('2025-01-06T08:00:00'),
+        ),
       /RESERVATION\.INVALID_WINDOW/,
     );
   });
@@ -544,7 +586,13 @@ describe('Reservation state machine edges', () => {
   });
 
   it('rejects fulfill and cancel from non-active states', () => {
-    const hold = new Reservation('r', 'c1', 'i1', new Date('2025-01-06T08:00:00'), new Date('2025-01-07T08:00:00'));
+    const hold = new Reservation(
+      'r',
+      'c1',
+      'i1',
+      new Date('2025-01-06T08:00:00'),
+      new Date('2025-01-07T08:00:00'),
+    );
     assert.ok(hold.cancel().ok);
 
     const fulfill = hold.fulfill();
@@ -591,7 +639,14 @@ describe('PurchaseOrder state machine edges', () => {
     assert.ok(paid.markPaid().ok);
     assert.ok(paid.cancel().ok);
 
-    const delivered = new PurchaseOrder('o3', 'c1', snapshot, undefined, snapshot.total, new Date());
+    const delivered = new PurchaseOrder(
+      'o3',
+      'c1',
+      snapshot,
+      undefined,
+      snapshot.total,
+      new Date(),
+    );
     assert.ok(delivered.markPaid().ok);
     assert.ok(delivered.markDelivered().ok);
     assert.ok(!delivered.markDelivered().ok); // delivered is terminal

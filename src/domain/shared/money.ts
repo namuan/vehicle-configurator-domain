@@ -64,9 +64,7 @@ export class Money {
   }
 
   equals(other: Money): boolean {
-    return (
-      this.currency === other.currency && this.amountCents === other.amountCents
-    );
+    return this.currency === other.currency && this.amountCents === other.amountCents;
   }
 
   /** -1, 0 or 1; only meaningful across the same currency. */
@@ -83,9 +81,7 @@ export class Money {
 
   private assertSameCurrency(other: Money): void {
     if (this.currency !== other.currency) {
-      throw new Error(
-        `Money: cannot combine ${this.currency} with ${other.currency}`,
-      );
+      throw new Error(`Money: cannot combine ${this.currency} with ${other.currency}`);
     }
   }
 }

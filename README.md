@@ -6,7 +6,8 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-blue)
-![Tests](https://img.shields.io/badge/tests-40%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-108%20passing-brightgreen)
+![Coverage](https://img.shields.io/badge/coverage-100%25-brightgreen)
 
 ## Features
 
@@ -18,6 +19,7 @@
   deterministic and unit-testable.
 - **`Result` over exceptions** — business failures are returned as typed
   `{ code, message, details }` errors; only programming errors throw.
+- **Linted and formatted by [Biome](https://biomejs.dev)** — fast, zero-config-style lint + format with import sorting.
 - **Invariant enforcement** — broken catalog definitions, invalid VINs, illegal state transitions, and currency mixing
   are all rejected at the boundary.
 
@@ -109,8 +111,11 @@ Requires **Node.js ≥ 22.10** (test-coverage thresholds need 22.10+).
 ```bash
 npm install
 npm run typecheck   # strict tsc
+npm run lint        # biome check (lint + format + imports)
 npm test            # build + node:test
+npm run coverage    # 100% line/branch/function enforced
 npm run demo        # run the end-to-end walkthrough
+npm run format      # biome format --write .
 ```
 
 ## Quality gates
@@ -118,7 +123,7 @@ npm run demo        # run the end-to-end walkthrough
 Every check must pass before anything reaches the remote. Run them all with one command:
 
 ```bash
-npm run verify   # typecheck → knip → test → coverage (100% enforced)
+npm run verify   # typecheck → biome → knip → test → coverage (100% enforced)
 ```
 
 The **pre-push hook** runs `verify` automatically on every `git push` and aborts the push on

@@ -1,20 +1,18 @@
-import { AggregateRoot } from '../shared/entity';
-import type { DomainEvent } from '../shared/entity';
-import { Money } from '../shared/money';
-import { VIN } from '../shared/vin';
-import { Result, ok, fail } from '../shared/result';
-import { DomainError } from '../shared/errors';
 import type { VehicleDefinition } from '../configurator/vehicle';
-import type { TestDriveBooking } from './test-drive';
-import type { Reservation } from './reservation';
+import type { DomainEvent } from '../shared/entity';
+import { AggregateRoot } from '../shared/entity';
+import { DomainError } from '../shared/errors';
+import type { Money } from '../shared/money';
+import { fail, ok, type Result } from '../shared/result';
+import type { VIN } from '../shared/vin';
 import type { PurchaseOrder } from './purchase-order';
+import type { Reservation } from './reservation';
+import type { TestDriveBooking } from './test-drive';
 
 export type VehicleStatus = 'available' | 'reserved' | 'sold' | 'unavailable';
 
 /** Legal status transitions; `sold` is terminal. */
-const ALLOWED_VEHICLE_TRANSITIONS: Readonly<
-  Record<VehicleStatus, readonly VehicleStatus[]>
-> = {
+const ALLOWED_VEHICLE_TRANSITIONS: Readonly<Record<VehicleStatus, readonly VehicleStatus[]>> = {
   available: ['reserved', 'sold', 'unavailable'],
   reserved: ['available', 'sold', 'unavailable'],
   sold: [],
@@ -261,9 +259,7 @@ export class Showroom extends AggregateRoot<string> {
   }
 
   testDrivesFor(inventoryId: string): readonly TestDriveBooking[] {
-    return [...this.testDrives.values()].filter(
-      (booking) => booking.inventoryId === inventoryId,
-    );
+    return [...this.testDrives.values()].filter((booking) => booking.inventoryId === inventoryId);
   }
 
   // --- Reservations --------------------------------------------------------
@@ -271,10 +267,7 @@ export class Showroom extends AggregateRoot<string> {
   addReservation(reservation: Reservation): Result<Reservation> {
     if (this.reservations.has(reservation.id)) {
       return fail(
-        new DomainError(
-          'RESERVATION.DUPLICATE',
-          `Reservation ${reservation.id} already exists`,
-        ),
+        new DomainError('RESERVATION.DUPLICATE', `Reservation ${reservation.id} already exists`),
       );
     }
     this.reservations.set(reservation.id, reservation);

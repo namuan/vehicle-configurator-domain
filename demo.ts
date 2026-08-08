@@ -5,14 +5,14 @@
  * Run: npm run demo
  */
 import {
-  Money,
-  VehicleDefinition,
-  Option,
   ConfiguratorService,
+  computeCheckDigit,
+  Money,
+  Option,
   ShowroomService,
   unwrap,
+  VehicleDefinition,
   VIN,
-  computeCheckDigit,
 } from './src/index';
 
 function buildAuroraSedan(): VehicleDefinition {
@@ -125,14 +125,16 @@ function main(): void {
       askingPrice: Money.of(41500),
     }),
   );
-  console.log(`  Stock: ${stockA.vin.value} (${stockA.currentStatus}), ${stockB.vin.value} (${stockB.currentStatus})`);
+  console.log(
+    `  Stock: ${stockA.vin.value} (${stockA.currentStatus}), ${stockB.vin.value} (${stockB.currentStatus})`,
+  );
 
   const nextMonday = nextWeekday(1);
   const slot = showroomService.generateSlots(nextMonday)[0]!;
-  const booking = unwrap(
-    showroomService.bookTestDrive(showroom, ada.id, stockA.id, slot),
+  const booking = unwrap(showroomService.bookTestDrive(showroom, ada.id, stockA.id, slot));
+  console.log(
+    `  Test drive booked: ${stockA.vin.value} @ ${slot.start.toISOString()} [${booking.currentStatus}]`,
   );
-  console.log(`  Test drive booked: ${stockA.vin.value} @ ${slot.start.toISOString()} [${booking.currentStatus}]`);
 
   const reservation = unwrap(showroomService.reserve(showroom, ada.id, stockB.id));
   console.log(`  Reserved ${stockB.vin.value} until ${reservation.expiresAt.toISOString()}`);
@@ -143,7 +145,9 @@ function main(): void {
   // -------------------------------------------------------------------------
   console.log('\n== 3. Order ======================================================');
   const order = unwrap(showroomService.placeOrder(showroom, ada.id, configuration));
-  console.log(`  Factory order ${order.id} placed for ${fmtMoney(order.total)} [${order.currentStatus}]`);
+  console.log(
+    `  Factory order ${order.id} placed for ${fmtMoney(order.total)} [${order.currentStatus}]`,
+  );
   unwrap(order.markPaid());
   unwrap(order.markDelivered());
   console.log(`  Order fulfilled: [${order.currentStatus}]`);
@@ -153,7 +157,7 @@ function main(): void {
 
 function nextWeekday(isoDay: number): Date {
   const today = new Date();
-  const days = ((isoDay - isoWeekday(today) + 7) % 7) || 7;
+  const days = (isoDay - isoWeekday(today) + 7) % 7 || 7;
   return new Date(today.getFullYear(), today.getMonth(), today.getDate() + days);
 }
 

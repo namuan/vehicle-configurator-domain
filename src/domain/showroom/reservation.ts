@@ -1,13 +1,11 @@
-import { AggregateRoot } from '../shared/entity';
 import type { DomainEvent } from '../shared/entity';
-import { Result, ok, fail } from '../shared/result';
+import { AggregateRoot } from '../shared/entity';
 import { DomainError } from '../shared/errors';
+import { fail, ok, type Result } from '../shared/result';
 
 export type ReservationStatus = 'active' | 'fulfilled' | 'expired' | 'cancelled';
 
-const RESERVATION_TRANSITIONS: Readonly<
-  Record<ReservationStatus, readonly ReservationStatus[]>
-> = {
+const RESERVATION_TRANSITIONS: Readonly<Record<ReservationStatus, readonly ReservationStatus[]>> = {
   active: ['fulfilled', 'expired', 'cancelled'],
   fulfilled: [],
   expired: [],

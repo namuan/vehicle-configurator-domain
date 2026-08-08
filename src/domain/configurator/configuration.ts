@@ -1,14 +1,13 @@
-import { AggregateRoot } from '../shared/entity';
 import type { DomainEvent } from '../shared/entity';
-import { Money } from '../shared/money';
-import { Result, ok, fail } from '../shared/result';
+import { AggregateRoot } from '../shared/entity';
 import { DomainError } from '../shared/errors';
-import type { VehicleDefinition } from './vehicle';
-import type { Option } from './vehicle';
-import { evaluateAll } from './constraints';
+import type { Money } from '../shared/money';
+import { fail, ok, type Result } from '../shared/result';
 import type { ConstraintViolation } from './constraints';
-import { calculatePrice } from './price-calculator';
+import { evaluateAll } from './constraints';
 import type { PriceBreakdown } from './price-calculator';
+import { calculatePrice } from './price-calculator';
+import type { Option, VehicleDefinition } from './vehicle';
 
 export interface ConfigurationOptionSelected extends DomainEvent {
   readonly type: 'configuration.option-selected';
@@ -116,11 +115,9 @@ export class Configuration extends AggregateRoot<string> {
     const index = this.selectedCodes.indexOf(optionCode);
     if (index < 0) {
       return fail(
-        new DomainError(
-          'CONFIGURATION.NOT_SELECTED',
-          `Option "${optionCode}" is not selected`,
-          { optionCode },
-        ),
+        new DomainError('CONFIGURATION.NOT_SELECTED', `Option "${optionCode}" is not selected`, {
+          optionCode,
+        }),
       );
     }
     this.selectedCodes.splice(index, 1);

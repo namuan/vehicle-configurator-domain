@@ -1,22 +1,22 @@
-import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
 import {
-  Money,
-  VIN,
-  TimeSlot,
-  minutesOfDay,
-  parseTimeOfDay,
-  isoWeekday,
-  computeCheckDigit,
-  DomainError,
-  ok,
-  fail,
-  isOk,
-  mapOk,
-  unwrap,
-  noopPublisher,
   Configuration,
   Customer,
+  computeCheckDigit,
+  DomainError,
+  fail,
+  isOk,
+  isoWeekday,
+  Money,
+  mapOk,
+  minutesOfDay,
+  noopPublisher,
+  ok,
+  parseTimeOfDay,
+  TimeSlot,
+  unwrap,
+  VIN,
 } from '../src/index';
 import { buildAuroraSedan, vinWithCheckDigit } from './fixtures';
 
@@ -83,8 +83,14 @@ describe('VIN — edge cases', () => {
 
 describe('TimeSlot — edge cases', () => {
   it('rejects invalid dates', () => {
-    assert.throws(() => new TimeSlot(new Date('nope'), new Date('2025-01-06T09:00:00')), /start must be a valid Date/);
-    assert.throws(() => new TimeSlot(new Date('2025-01-06T09:00:00'), new Date('nope')), /end must be a valid Date/);
+    assert.throws(
+      () => new TimeSlot(new Date('nope'), new Date('2025-01-06T09:00:00')),
+      /start must be a valid Date/,
+    );
+    assert.throws(
+      () => new TimeSlot(new Date('2025-01-06T09:00:00'), new Date('nope')),
+      /end must be a valid Date/,
+    );
   });
 
   it('contains() respects the half-open boundary', () => {
@@ -97,15 +103,24 @@ describe('TimeSlot — edge cases', () => {
   it('overlaps() handles disjoint and contained slots', () => {
     const a = new TimeSlot(new Date('2025-01-06T09:00:00'), new Date('2025-01-06T09:30:00'));
     const before = new TimeSlot(new Date('2025-01-06T08:00:00'), new Date('2025-01-06T09:00:00'));
-    const enclosing = new TimeSlot(new Date('2025-01-06T08:30:00'), new Date('2025-01-06T10:00:00'));
+    const enclosing = new TimeSlot(
+      new Date('2025-01-06T08:30:00'),
+      new Date('2025-01-06T10:00:00'),
+    );
     assert.equal(a.overlaps(before), false);
     assert.equal(a.overlaps(enclosing), true);
   });
 
   it('equals() distinguishes start and end', () => {
     const slot = new TimeSlot(new Date('2025-01-06T09:00:00'), new Date('2025-01-06T09:30:00'));
-    assert.equal(slot.equals(new TimeSlot(new Date('2025-01-06T10:00:00'), new Date('2025-01-06T10:30:00'))), false);
-    assert.equal(slot.equals(new TimeSlot(new Date('2025-01-06T09:00:00'), new Date('2025-01-06T10:00:00'))), false);
+    assert.equal(
+      slot.equals(new TimeSlot(new Date('2025-01-06T10:00:00'), new Date('2025-01-06T10:30:00'))),
+      false,
+    );
+    assert.equal(
+      slot.equals(new TimeSlot(new Date('2025-01-06T09:00:00'), new Date('2025-01-06T10:00:00'))),
+      false,
+    );
   });
 });
 
@@ -132,7 +147,10 @@ describe('Time helpers', () => {
 describe('Result helpers', () => {
   it('unwrap returns the value or throws on failure', () => {
     assert.equal(unwrap(ok(42)), 42);
-    assert.throws(() => unwrap(fail(new DomainError('X.CODE', 'boom'))), /unwrap\(\) failed: X\.CODE: boom/);
+    assert.throws(
+      () => unwrap(fail(new DomainError('X.CODE', 'boom'))),
+      /unwrap\(\) failed: X\.CODE: boom/,
+    );
   });
 
   it('isOk distinguishes outcomes', () => {
@@ -146,7 +164,10 @@ describe('Result helpers', () => {
     if (isOk(mapped)) assert.equal(mapped.value, 42);
 
     const original = fail(new DomainError('X.CODE', 'boom'));
-    assert.equal(mapOk(original, (n: number) => n * 2), original);
+    assert.equal(
+      mapOk(original, (n: number) => n * 2),
+      original,
+    );
   });
 });
 
@@ -175,7 +196,11 @@ describe('Entity / AggregateRoot', () => {
   });
 
   it('hasPendingEvents() tracks undrained events', () => {
-    const configuration = Configuration.create('cfg-pending', vehicle, () => new Date('2025-01-06T08:00:00'));
+    const configuration = Configuration.create(
+      'cfg-pending',
+      vehicle,
+      () => new Date('2025-01-06T08:00:00'),
+    );
     assert.equal(configuration.hasPendingEvents(), false);
     configuration.select('EXT_BLACK');
     assert.equal(configuration.hasPendingEvents(), true);

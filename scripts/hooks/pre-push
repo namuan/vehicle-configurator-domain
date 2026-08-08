@@ -13,7 +13,7 @@ if [ "$SKIP_VERIFY" = "1" ]; then
 fi
 
 echo "── Running quality gates before push ─────────────────────────────"
-echo "  typecheck → knip → test → coverage (all must pass)"
+echo "  typecheck → biome → knip → test → coverage (all must pass)"
 echo "  (override with SKIP_VERIFY=1 git push)"
 echo "───────────────────────────────────────────────────────────────────"
 

@@ -1,14 +1,12 @@
-import { AggregateRoot } from '../shared/entity';
 import type { DomainEvent } from '../shared/entity';
-import { Result, ok, fail } from '../shared/result';
+import { AggregateRoot } from '../shared/entity';
 import { DomainError } from '../shared/errors';
-import { TimeSlot } from '../shared/time-slot';
+import { fail, ok, type Result } from '../shared/result';
+import type { TimeSlot } from '../shared/time-slot';
 
 export type TestDriveStatus = 'requested' | 'confirmed' | 'cancelled' | 'completed';
 
-const TEST_DRIVE_TRANSITIONS: Readonly<
-  Record<TestDriveStatus, readonly TestDriveStatus[]>
-> = {
+const TEST_DRIVE_TRANSITIONS: Readonly<Record<TestDriveStatus, readonly TestDriveStatus[]>> = {
   requested: ['confirmed', 'cancelled'],
   confirmed: ['completed', 'cancelled'],
   cancelled: [],

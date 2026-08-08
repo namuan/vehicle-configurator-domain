@@ -1,10 +1,9 @@
+import type { AggregateRoot, DomainEvent, EventPublisher } from '../shared/entity';
+import { noopPublisher } from '../shared/entity';
+import type { Result } from '../shared/result';
 import { Configuration } from './configuration';
 import type { ConfigurationReport } from './configuration-report';
 import type { VehicleDefinition } from './vehicle';
-import type { DomainEvent, EventPublisher } from '../shared/entity';
-import { noopPublisher } from '../shared/entity';
-import type { AggregateRoot } from '../shared/entity';
-import { Result } from '../shared/result';
 
 export interface ConfiguratorServiceDeps {
   /** Generates aggregate ids; defaults to a random uuid-style id. */

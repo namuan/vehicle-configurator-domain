@@ -1,5 +1,5 @@
-import { Money } from '../shared/money';
 import { DomainError } from '../shared/errors';
+import type { Money } from '../shared/money';
 import type { OptionConstraint } from './constraints';
 
 const OPTION_CODE_PATTERN = /^[A-Z0-9][A-Z0-9._-]{1,31}$/;
@@ -27,11 +27,7 @@ export class Option {
     readonly groupCode: string,
   ) {
     if (!OPTION_CODE_PATTERN.test(code)) {
-      throw new DomainError(
-        'OPTION.INVALID_CODE',
-        `Invalid option code: "${code}"`,
-        { code },
-      );
+      throw new DomainError('OPTION.INVALID_CODE', `Invalid option code: "${code}"`, { code });
     }
     if (!name.trim()) {
       throw new DomainError('OPTION.INVALID_NAME', 'Option name must not be empty');
@@ -137,10 +133,10 @@ function validateInvariants(input: VehicleDefinitionInput): void {
     }
     groupCodes.add(group.code);
     if (
-      !Number.isInteger(group.minSelections)
-      || !Number.isInteger(group.maxSelections)
-      || group.minSelections < 0
-      || group.maxSelections < group.minSelections
+      !Number.isInteger(group.minSelections) ||
+      !Number.isInteger(group.maxSelections) ||
+      group.minSelections < 0 ||
+      group.maxSelections < group.minSelections
     ) {
       err(
         'VEHICLE.INVALID_CARDINALITY',
@@ -162,10 +158,7 @@ function validateInvariants(input: VehicleDefinitionInput): void {
         `Option ${option.code} references unknown group ${option.groupCode}`,
       );
     }
-    perGroupCount.set(
-      option.groupCode,
-      (perGroupCount.get(option.groupCode) ?? 0) + 1,
-    );
+    perGroupCount.set(option.groupCode, (perGroupCount.get(option.groupCode) ?? 0) + 1);
   }
 
   for (const group of input.optionGroups) {

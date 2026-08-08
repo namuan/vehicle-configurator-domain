@@ -1,6 +1,6 @@
-import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { Money, VIN, TimeSlot, computeCheckDigit } from '../src/index';
+import { describe, it } from 'node:test';
+import { computeCheckDigit, Money, TimeSlot, VIN } from '../src/index';
 
 describe('Money', () => {
   it('stores amounts in integer cents', () => {
@@ -73,7 +73,10 @@ describe('TimeSlot', () => {
 
   it('detects overlap correctly', () => {
     const a = new TimeSlot(new Date('2025-01-06T09:00:00'), new Date('2025-01-06T09:30:00'));
-    const overlapping = new TimeSlot(new Date('2025-01-06T09:15:00'), new Date('2025-01-06T09:45:00'));
+    const overlapping = new TimeSlot(
+      new Date('2025-01-06T09:15:00'),
+      new Date('2025-01-06T09:45:00'),
+    );
     const adjacent = new TimeSlot(new Date('2025-01-06T09:30:00'), new Date('2025-01-06T10:00:00'));
     assert.ok(a.overlaps(overlapping));
     assert.ok(!a.overlaps(adjacent)); // half-open: [start, end)

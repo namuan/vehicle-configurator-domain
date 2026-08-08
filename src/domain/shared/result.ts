@@ -1,4 +1,4 @@
-import { DomainError } from './errors';
+import type { DomainError } from './errors';
 
 /**
  * A discriminated result type. Business-rule failures are returned as
@@ -13,9 +13,7 @@ export const ok = <T>(value: T): Result<T, never> => ({ ok: true, value });
 
 export const fail = <E>(error: E): Result<never, E> => ({ ok: false, error });
 
-export const isOk = <T, E>(
-  r: Result<T, E>,
-): r is Extract<Result<T, E>, { ok: true }> => r.ok;
+export const isOk = <T, E>(r: Result<T, E>): r is Extract<Result<T, E>, { ok: true }> => r.ok;
 
 /** Unwraps a result, throwing only if the caller ignored a business failure. */
 export function unwrap<T>(r: Result<T>): T {
@@ -23,9 +21,6 @@ export function unwrap<T>(r: Result<T>): T {
   throw new Error(`unwrap() failed: ${r.error.toString()}`);
 }
 
-export function mapOk<T, U, E>(
-  r: Result<T, E>,
-  fn: (value: T) => U,
-): Result<U, E> {
+export function mapOk<T, U, E>(r: Result<T, E>, fn: (value: T) => U): Result<U, E> {
   return r.ok ? ok(fn(r.value)) : r;
 }

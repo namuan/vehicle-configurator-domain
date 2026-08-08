@@ -26,6 +26,9 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      - name: Lint + format check (biome)
+        run: npm run lint
+
       - name: Dead-code check (knip)
         run: npm run knip
 

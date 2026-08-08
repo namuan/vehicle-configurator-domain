@@ -1,5 +1,5 @@
-import { Money, VehicleDefinition, Option } from '../src/index';
 import type { OptionConstraint } from '../src/index';
+import { Money, Option, VehicleDefinition } from '../src/index';
 
 /** Constraints shared by the configurator + showroom tests. */
 const CATALOG_CONSTRAINTS: readonly OptionConstraint[] = [
@@ -77,4 +77,4 @@ export function vinWithCheckDigit(prefix8: string, suffix8: string): VIN {
   return created.value;
 }
 
-import { VIN, computeCheckDigit } from '../src/index';
+import { computeCheckDigit, VIN } from '../src/index';

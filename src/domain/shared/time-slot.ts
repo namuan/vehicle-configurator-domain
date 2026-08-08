@@ -20,21 +20,16 @@ export class TimeSlot {
   }
 
   overlaps(other: TimeSlot): boolean {
-    return this.start.getTime() < other.end.getTime()
-      && other.start.getTime() < this.end.getTime();
+    return this.start.getTime() < other.end.getTime() && other.start.getTime() < this.end.getTime();
   }
 
   contains(instant: Date): boolean {
-    return (
-      instant.getTime() >= this.start.getTime()
-      && instant.getTime() < this.end.getTime()
-    );
+    return instant.getTime() >= this.start.getTime() && instant.getTime() < this.end.getTime();
   }
 
   equals(other: TimeSlot): boolean {
     return (
-      this.start.getTime() === other.start.getTime()
-      && this.end.getTime() === other.end.getTime()
+      this.start.getTime() === other.start.getTime() && this.end.getTime() === other.end.getTime()
     );
   }
 }

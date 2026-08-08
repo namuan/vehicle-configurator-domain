@@ -1,13 +1,7 @@
-import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import {
-  Money,
-  VehicleDefinition,
-  Option,
-  ConfiguratorService,
-  Configuration,
-} from '../src/index';
+import { describe, it } from 'node:test';
 import type { DomainEvent } from '../src/index';
+import { Configuration, ConfiguratorService, Money, Option, VehicleDefinition } from '../src/index';
 import { buildAuroraSedan } from './fixtures';
 
 const vehicle = buildAuroraSedan();
@@ -20,7 +14,10 @@ describe('Option validation', () => {
 
   it('rejects empty names and negative prices', () => {
     assert.throws(() => new Option('OK_1', '   ', Money.of(0), 'G'), /OPTION\.INVALID_NAME/);
-    assert.throws(() => new Option('NEG_1', 'Negative', Money.of(-1), 'G'), /OPTION\.NEGATIVE_PRICE/);
+    assert.throws(
+      () => new Option('NEG_1', 'Negative', Money.of(-1), 'G'),
+      /OPTION\.NEGATIVE_PRICE/,
+    );
   });
 
   it('compares by code', () => {
@@ -48,10 +45,22 @@ describe('VehicleDefinition invariants', () => {
     assert.throws(() => new VehicleDefinition({ ...base, make: '  ' }), /VEHICLE\.INVALID_NAME/);
     assert.throws(() => new VehicleDefinition({ ...base, model: '' }), /VEHICLE\.INVALID_NAME/);
     assert.throws(() => new VehicleDefinition({ ...base, trim: '  ' }), /VEHICLE\.INVALID_NAME/);
-    assert.throws(() => new VehicleDefinition({ ...base, modelYear: 1899 }), /VEHICLE\.INVALID_MODEL_YEAR/);
-    assert.throws(() => new VehicleDefinition({ ...base, modelYear: 2101 }), /VEHICLE\.INVALID_MODEL_YEAR/);
-    assert.throws(() => new VehicleDefinition({ ...base, modelYear: 2025.5 }), /VEHICLE\.INVALID_MODEL_YEAR/);
-    assert.throws(() => new VehicleDefinition({ ...base, basePrice: Money.of(-1) }), /VEHICLE\.NEGATIVE_BASE_PRICE/);
+    assert.throws(
+      () => new VehicleDefinition({ ...base, modelYear: 1899 }),
+      /VEHICLE\.INVALID_MODEL_YEAR/,
+    );
+    assert.throws(
+      () => new VehicleDefinition({ ...base, modelYear: 2101 }),
+      /VEHICLE\.INVALID_MODEL_YEAR/,
+    );
+    assert.throws(
+      () => new VehicleDefinition({ ...base, modelYear: 2025.5 }),
+      /VEHICLE\.INVALID_MODEL_YEAR/,
+    );
+    assert.throws(
+      () => new VehicleDefinition({ ...base, basePrice: Money.of(-1) }),
+      /VEHICLE\.NEGATIVE_BASE_PRICE/,
+    );
   });
 
   it('rejects duplicate group codes', () => {
@@ -75,7 +84,12 @@ describe('VehicleDefinition invariants', () => {
   });
 
   it('rejects invalid cardinality', () => {
-    const base = (group: { code: string; name: string; minSelections: number; maxSelections: number }) => ({
+    const base = (group: {
+      code: string;
+      name: string;
+      minSelections: number;
+      maxSelections: number;
+    }) => ({
       sku: 'X-1',
       make: 'A',
       model: 'B',
@@ -86,19 +100,25 @@ describe('VehicleDefinition invariants', () => {
       options: [],
     });
     assert.throws(
-      () => new VehicleDefinition(base({ code: 'G', name: 'g', minSelections: -1, maxSelections: 1 })),
+      () =>
+        new VehicleDefinition(base({ code: 'G', name: 'g', minSelections: -1, maxSelections: 1 })),
       /VEHICLE\.INVALID_CARDINALITY/,
     );
     assert.throws(
-      () => new VehicleDefinition(base({ code: 'G', name: 'g', minSelections: 2, maxSelections: 1 })),
+      () =>
+        new VehicleDefinition(base({ code: 'G', name: 'g', minSelections: 2, maxSelections: 1 })),
       /VEHICLE\.INVALID_CARDINALITY/,
     );
     assert.throws(
-      () => new VehicleDefinition(base({ code: 'G', name: 'g', minSelections: 1.5, maxSelections: 1.5 })),
+      () =>
+        new VehicleDefinition(
+          base({ code: 'G', name: 'g', minSelections: 1.5, maxSelections: 1.5 }),
+        ),
       /VEHICLE\.INVALID_CARDINALITY/,
     );
     assert.throws(
-      () => new VehicleDefinition(base({ code: 'G', name: 'g', minSelections: 0, maxSelections: 1.5 })),
+      () =>
+        new VehicleDefinition(base({ code: 'G', name: 'g', minSelections: 0, maxSelections: 1.5 })),
       /VEHICLE\.INVALID_CARDINALITY/,
     );
   });
@@ -113,7 +133,10 @@ describe('VehicleDefinition invariants', () => {
     assert.equal(vehicle.optionByCode('GHOST'), undefined);
 
     const wheels = vehicle.optionsOfGroup('WHEELS');
-    assert.deepEqual(wheels.map((o) => o.code), ['WHEEL_18', 'WHEEL_20']);
+    assert.deepEqual(
+      wheels.map((o) => o.code),
+      ['WHEEL_18', 'WHEEL_20'],
+    );
   });
 
   it('accepts definitions without constraints and with empty groups', () => {
@@ -428,7 +451,11 @@ describe('Configuration', () => {
 
 describe('Configuration aggregate events via drainEvents', () => {
   it('records events on the aggregate until drained', () => {
-    const configuration = Configuration.create('cfg-drain', vehicle, () => new Date('2025-01-06T08:00:00'));
+    const configuration = Configuration.create(
+      'cfg-drain',
+      vehicle,
+      () => new Date('2025-01-06T08:00:00'),
+    );
     configuration.select('EXT_BLACK');
     const events = configuration.drainEvents();
     assert.equal(events.length, 1);

@@ -1,19 +1,18 @@
-import { Showroom, InventoryItem } from './inventory';
-import type { VehicleStatus } from './inventory';
-import { Customer } from './customer';
-import { TestDriveBooking } from './test-drive';
-import { Reservation } from './reservation';
-import { PurchaseOrder } from './purchase-order';
 import type { Configuration } from '../configurator/configuration';
 import type { VehicleDefinition } from '../configurator/vehicle';
-import { Money } from '../shared/money';
-import { VIN } from '../shared/vin';
-import { TimeSlot, parseTimeOfDay, isoWeekday, startOfLocalDay } from '../shared/time-slot';
-import type { DomainEvent, EventPublisher } from '../shared/entity';
+import type { AggregateRoot, DomainEvent, EventPublisher } from '../shared/entity';
 import { noopPublisher } from '../shared/entity';
-import type { AggregateRoot } from '../shared/entity';
-import { Result, ok, fail } from '../shared/result';
 import { DomainError } from '../shared/errors';
+import type { Money } from '../shared/money';
+import { fail, ok, type Result } from '../shared/result';
+import { isoWeekday, parseTimeOfDay, startOfLocalDay, TimeSlot } from '../shared/time-slot';
+import { VIN } from '../shared/vin';
+import { Customer } from './customer';
+import type { VehicleStatus } from './inventory';
+import { InventoryItem, Showroom } from './inventory';
+import { PurchaseOrder } from './purchase-order';
+import { Reservation } from './reservation';
+import { TestDriveBooking } from './test-drive';
 
 /** Published when a customer is registered with the showroom. */
 export interface CustomerRegistered extends DomainEvent {
@@ -159,9 +158,7 @@ export class ShowroomService {
   findStock(showroom: Showroom, rawVin: string): Result<InventoryItem> {
     const vinResult = VIN.create(rawVin);
     if (!vinResult.ok) {
-      return fail(
-        new DomainError('VIN.INVALID', vinResult.error.message, { rawVin }),
-      );
+      return fail(new DomainError('VIN.INVALID', vinResult.error.message, { rawVin }));
     }
     const item = showroom.itemByVin(vinResult.value);
     if (!item) {
@@ -241,9 +238,7 @@ export class ShowroomService {
         ),
       );
     }
-    const aligned = this.generateSlots(slot.start).some((candidate) =>
-      candidate.equals(slot),
-    );
+    const aligned = this.generateSlots(slot.start).some((candidate) => candidate.equals(slot));
     if (!aligned) {
       return fail(
         new DomainError(
@@ -252,12 +247,14 @@ export class ShowroomService {
         ),
       );
     }
-    const overlap = showroom.testDrivesFor(inventoryId).find(
-      (booking) =>
-        booking.currentStatus !== 'cancelled'
-        && booking.currentStatus !== 'completed'
-        && booking.slot.overlaps(slot),
-    );
+    const overlap = showroom
+      .testDrivesFor(inventoryId)
+      .find(
+        (booking) =>
+          booking.currentStatus !== 'cancelled' &&
+          booking.currentStatus !== 'completed' &&
+          booking.slot.overlaps(slot),
+      );
     if (overlap) {
       return fail(
         new DomainError(

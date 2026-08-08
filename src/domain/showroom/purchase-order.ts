@@ -1,9 +1,9 @@
-import { AggregateRoot } from '../shared/entity';
-import type { DomainEvent } from '../shared/entity';
-import { Money } from '../shared/money';
-import { Result, ok, fail } from '../shared/result';
-import { DomainError } from '../shared/errors';
 import type { ConfigurationSnapshot } from '../configurator/configuration';
+import type { DomainEvent } from '../shared/entity';
+import { AggregateRoot } from '../shared/entity';
+import { DomainError } from '../shared/errors';
+import type { Money } from '../shared/money';
+import { fail, ok, type Result } from '../shared/result';
 
 export type OrderStatus = 'confirmed' | 'paid' | 'delivered' | 'cancelled';
 
@@ -49,7 +49,11 @@ export class PurchaseOrder extends AggregateRoot<string> {
       throw new DomainError(
         'ORDER.PRICE_MISMATCH',
         'Order total must equal the configuration total',
-        { orderId: id, orderTotalCents: total.amountCents, configTotalCents: configuration.total.amountCents },
+        {
+          orderId: id,
+          orderTotalCents: total.amountCents,
+          configTotalCents: configuration.total.amountCents,
+        },
       );
     }
     if (inventoryId !== undefined && inventoryId.length === 0) {
