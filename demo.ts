@@ -1,35 +1,74 @@
 /**
- * Customer journey: browse a seeded catalogue, configure two vehicles, review
- * a cart, select a dealer, provide contact details, and submit an enquiry.
+ * End-to-end journey with API-provided data: the catalogue and dealers are
+ * read through repository ports implemented by API adapters, keeping the
+ * domain layer free of seed data and I/O.
  *
  * Run: npm run demo
  */
-import {
-  ConfiguratorService,
-  EnquiryService,
+
+import type {
+  ApiClient,
+  DealerDto,
   Money,
-  Option,
-  unwrap,
+  VehicleCatalogPayload,
   VehicleDefinition,
+  VehicleDto,
+} from './src';
+import {
+  ApiError,
+  ConfiguratorService,
+  DealerApiRepository,
+  EnquiryService,
+  unwrap,
+  VehicleCatalogApiRepository,
 } from './src';
 
 const fmtMoney = (money: Money): string => money.toString();
 
-function main(): void {
+/**
+ * Simulates the manufacturer's catalog/dealer HTTP API for this demo. In
+ * production the same ports are pointed at real endpoints, e.g.
+ *
+ *   const api = new HttpApiClient({
+ *     baseUrl: 'https://catalog.api.aurora.example',
+ *     fetch: globalThis.fetch,
+ *   });
+ */
+class InMemoryApiClient implements ApiClient {
+  private readonly routes = new Map<string, unknown>();
+
+  register(path: string, payload: unknown): void {
+    this.routes.set(path, payload);
+  }
+
+  async get(path: string): Promise<unknown> {
+    const payload = this.routes.get(path);
+    if (payload === undefined) throw new ApiError(404, path);
+    return payload;
+  }
+}
+
+async function run(): Promise<void> {
+  const api = buildDemoApi();
+  const catalog = new VehicleCatalogApiRepository(api);
+  const dealerRepository = new DealerApiRepository(api);
+
   const configurator = new ConfiguratorService({ idFactory: sequence('cfg') });
-  const enquiryService = new EnquiryService({ idFactory: sequence('id') });
+  const enquiryService = new EnquiryService({
+    idFactory: sequence('id'),
+    dealers: dealerRepository,
+  });
 
-  // The online showroom catalogue contains several configurable models.
-  const catalogue = [buildAuroraSedan(), buildAuroraTrail()] as const;
-  const cart = enquiryService.createCart();
-
-  console.log('== 1. Browse the showroom =======================================');
+  console.log('== 1. Browse the showroom (catalog served by the API) ===========');
+  const catalogue = await catalog.findAll();
   for (const vehicle of catalogue) {
     console.log(`  ${vehicle.modelYear} ${vehicle.make} ${vehicle.model} ${vehicle.trim}`);
   }
 
   console.log('\n== 2. Configure the Aurora Sedan =================================');
-  const sedan = configurator.createConfiguration(catalogue[0]);
+  const sedan = configurator.createConfiguration(
+    requireVehicle(await catalog.findBySku('AUR-SEDAN-LR-2025'), 'AUR-SEDAN-LR-2025'),
+  );
   unwrap(configurator.selectOption(sedan, 'EXT_BLACK'));
   unwrap(configurator.selectOption(sedan, 'WHEEL_20'));
   unwrap(configurator.selectOption(sedan, 'INT_WHITE'));
@@ -38,11 +77,14 @@ function main(): void {
   unwrap(configurator.selectOption(sedan, 'EXT_RED'));
   showPrice(sedan);
   unwrap(configurator.finalize(sedan));
+  const cart = enquiryService.createCart();
   unwrap(enquiryService.addToCart(cart, sedan));
   console.log('  ✓ Sedan saved to cart');
 
   console.log('\n== 3. Back to the showroom: configure the Aurora Trail ==========');
-  const trail = configurator.createConfiguration(catalogue[1]);
+  const trail = configurator.createConfiguration(
+    requireVehicle(await catalog.findBySku('AUR-TRAIL-AWD-2025'), 'AUR-TRAIL-AWD-2025'),
+  );
   unwrap(configurator.selectOption(trail, 'EXT_GREEN'));
   unwrap(configurator.selectOption(trail, 'WHEEL_19'));
   unwrap(configurator.selectOption(trail, 'INT_CHARCOAL'));
@@ -58,19 +100,17 @@ function main(): void {
   }
   console.log(`  Cart total: ${fmtMoney(cart.total()!)} (${cart.lines().length} vehicles)`);
 
-  console.log('\n== 5. Select dealer =============================================');
-  const dealers = [
-    enquiryService.createDealer('Aurora Downtown', '1 Market Street'),
-    enquiryService.createDealer('Aurora West', '42 Sunset Boulevard'),
-  ];
+  console.log('\n== 5. Select dealer (list served by the API) =====================');
+  const dealers = await dealerRepository.findAll();
   for (const dealer of dealers) console.log(`  ${dealer.name} — ${dealer.location}`);
-  const selectedDealer = dealers[1]!;
-  unwrap(enquiryService.selectDealer(cart, selectedDealer));
+  const selectedDealer = dealers[1];
+  if (!selectedDealer) throw new Error('Demo API returned no second dealer');
+  unwrap(await enquiryService.selectDealer(cart, selectedDealer.id));
   console.log(`  ✓ Selected ${selectedDealer.name}`);
 
   console.log('\n== 6. Enter personal details and submit =========================');
   const customer = enquiryService.createCustomer('Ada Lovelace', 'ada@example.com', '+1 555 0100');
-  const enquiry = unwrap(enquiryService.submit(cart, selectedDealer, customer));
+  const enquiry = unwrap(await enquiryService.submit(cart, selectedDealer.id, customer));
   console.log(
     `  ✓ Submitted ${enquiry.submission.lines.length} configurations to ${selectedDealer.name}`,
   );
@@ -92,43 +132,65 @@ function showPrice(configuration: ReturnType<ConfiguratorService['createConfigur
   console.log(`  Total:             ${fmtMoney(price.total)}`);
 }
 
+function requireVehicle(vehicle: VehicleDefinition | undefined, sku: string): VehicleDefinition {
+  if (!vehicle) throw new Error(`Vehicle ${sku} not found in catalog`);
+  return vehicle;
+}
+
 function sequence(prefix: string): () => string {
   let next = 0;
   return () => `${prefix}-${++next}`;
 }
 
-function buildAuroraSedan(): VehicleDefinition {
-  return new VehicleDefinition({
+function buildDemoApi(): InMemoryApiClient {
+  const api = new InMemoryApiClient();
+  const vehicles: readonly VehicleDto[] = [auroraSedanDto(), auroraTrailDto()];
+  const dealers: readonly DealerDto[] = [
+    { id: 'dealer-1', name: 'Aurora Downtown', location: '1 Market Street' },
+    { id: 'dealer-2', name: 'Aurora West', location: '42 Sunset Boulevard' },
+  ];
+  const catalogPayload: VehicleCatalogPayload = { vehicles };
+  api.register('/vehicles', catalogPayload);
+  for (const vehicle of vehicles) api.register(`/vehicles/${vehicle.sku}`, vehicle);
+  api.register('/dealers', { dealers });
+  for (const dealer of dealers) api.register(`/dealers/${dealer.id}`, dealer);
+  return api;
+}
+
+function auroraSedanDto(): VehicleDto {
+  return {
     sku: 'AUR-SEDAN-LR-2025',
     make: 'Aurora',
     model: 'Sedan',
     trim: 'Long Range',
     modelYear: 2025,
-    basePrice: Money.of(45000),
-    deliveryCharge: Money.of(1395),
+    basePriceCents: 4_500_000,
+    deliveryChargeCents: 139_500,
+    currency: 'USD',
     optionGroups: [
       { code: 'EXT', name: 'Exterior colour', minSelections: 1, maxSelections: 1 },
       { code: 'WHEELS', name: 'Wheels', minSelections: 1, maxSelections: 1 },
       { code: 'INT', name: 'Interior', minSelections: 1, maxSelections: 1 },
     ],
     options: [
-      new Option('EXT_BLACK', 'Black paint', Money.of(0), 'EXT'),
-      new Option('EXT_RED', 'Red paint', Money.of(1500), 'EXT'),
-      new Option('WHEEL_20', '20-inch sport wheels', Money.of(2500), 'WHEELS'),
-      new Option('INT_WHITE', 'White interior', Money.of(1000), 'INT'),
+      { code: 'EXT_BLACK', name: 'Black paint', priceCents: 0, groupCode: 'EXT' },
+      { code: 'EXT_RED', name: 'Red paint', priceCents: 150_000, groupCode: 'EXT' },
+      { code: 'WHEEL_20', name: '20-inch sport wheels', priceCents: 250_000, groupCode: 'WHEELS' },
+      { code: 'INT_WHITE', name: 'White interior', priceCents: 100_000, groupCode: 'INT' },
     ],
-  });
+  };
 }
 
-function buildAuroraTrail(): VehicleDefinition {
-  return new VehicleDefinition({
+function auroraTrailDto(): VehicleDto {
+  return {
     sku: 'AUR-TRAIL-AWD-2025',
     make: 'Aurora',
     model: 'Trail',
     trim: 'All Wheel Drive',
     modelYear: 2025,
-    basePrice: Money.of(52000),
-    deliveryCharge: Money.of(1695),
+    basePriceCents: 5_200_000,
+    deliveryChargeCents: 169_500,
+    currency: 'USD',
     optionGroups: [
       { code: 'EXT', name: 'Exterior colour', minSelections: 1, maxSelections: 1 },
       { code: 'WHEELS', name: 'Wheels', minSelections: 1, maxSelections: 1 },
@@ -136,12 +198,19 @@ function buildAuroraTrail(): VehicleDefinition {
       { code: 'PKG', name: 'Packages', minSelections: 0, maxSelections: 1 },
     ],
     options: [
-      new Option('EXT_GREEN', 'Forest green paint', Money.of(750), 'EXT'),
-      new Option('WHEEL_19', '19-inch trail wheels', Money.of(0), 'WHEELS'),
-      new Option('INT_CHARCOAL', 'Charcoal interior', Money.of(0), 'INT'),
-      new Option('PKG_ADVENTURE', 'Adventure package', Money.of(2200), 'PKG'),
+      { code: 'EXT_GREEN', name: 'Forest green paint', priceCents: 75_000, groupCode: 'EXT' },
+      { code: 'WHEEL_19', name: '19-inch trail wheels', priceCents: 0, groupCode: 'WHEELS' },
+      { code: 'INT_CHARCOAL', name: 'Charcoal interior', priceCents: 0, groupCode: 'INT' },
+      { code: 'PKG_ADVENTURE', name: 'Adventure package', priceCents: 220_000, groupCode: 'PKG' },
     ],
-  });
+  };
 }
 
-main();
+void main().catch((error: unknown) => {
+  console.error(error);
+  process.exitCode = 1;
+});
+
+async function main(): Promise<void> {
+  await run();
+}

@@ -1,8 +1,9 @@
 # Vehicle Configurator & Showroom
 
 > A dependency-free TypeScript domain model for a car configurator and dealership
-> showroom. No frameworks, no persistence, no I/O — just the business rules,
-> expressed as entities, value objects, aggregates, and domain services.
+> showroom. The domain layer has no frameworks, no persistence, no I/O — just the
+> business rules, expressed as entities, value objects, aggregates, domain
+> services, and repository ports.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-blue)
@@ -16,8 +17,11 @@
   cart and contact details as an enquiry (without prematurely creating a purchase order).
 - **Showroom** — stock management with a strict `available → reserved → sold`
   lifecycle, policy-aligned test-drive bookings, time-boxed reservations, and purchase orders.
-- **Pure domain** — every dependency (ids, clock, event publisher) is injected; no framework, no I/O, fully
-  deterministic and unit-testable.
+- **Ports & adapters** — the domain declares repository ports (`VehicleCatalogRepository`, `DealerRepository`); HTTP
+  adapters in `src/infrastructure/api/` fetch DTOs and map them into domain objects. Data sources can be swapped (HTTP
+  API, database, in-memory) without touching the domain.
+- **Pure domain** — every dependency (ids, clock, event publisher, data-source ports) is injected; no framework, no I/O,
+  fully deterministic and unit-testable.
 - **`Result` over exceptions** — business failures are returned as typed
   `{ code, message, details }` errors; only programming errors throw.
 - **Linted and formatted by [Biome](https://biomejs.dev)** — fast, zero-config-style lint + format with import sorting.
@@ -38,6 +42,7 @@ src/
 │   │   └── entity.ts      #   Entity / AggregateRoot + event recording
 │   ├── configurator/      # Vehicle configuration domain
 │   │   ├── vehicle.ts     #   VehicleDefinition, OptionGroup, Option
+│   │   ├── vehicle-catalog-repository.ts  # Port: catalog data source
 │   │   ├── constraints.ts #   requires/excludes rules + cardinality checks
 │   │   ├── price-calculator.ts
 │   │   ├── configuration.ts      # Configuration aggregate
@@ -47,15 +52,23 @@ src/
 │       ├── test-drive.ts  #   Booking state machine
 │       ├── reservation.ts #   Time-boxed hold with clock-driven expiry
 │       ├── purchase-order.ts
-│       ├── cart.ts         # Multi-configuration cart and enquiry payload
+│       ├── cart.ts        #   Multi-configuration cart and enquiry payload
 │       ├── customer.ts
-│       ├── dealer.ts       # Independent retail partner
-│       ├── enquiry.ts      # Dealer-facing submitted enquiry
+│       ├── dealer.ts      #   Independent retail partner
+│       ├── dealer-repository.ts  # Port: dealer data source
+│       ├── enquiry.ts     #   Dealer-facing submitted enquiry
 │       ├── enquiry-service.ts
 │       └── showroom-service.ts
+├── infrastructure/        # Adapters outside the domain
+│   └── api/
+│       ├── api-client.ts  #   ApiClient port + HttpApiClient + ApiError
+│       ├── dto.ts         #   Wire shapes returned by the upstream APIs
+│       ├── mappers.ts     #   DTO → domain mapping + payload guards
+│       ├── vehicle-catalog-api-repository.ts
+│       └── dealer-api-repository.ts
 ├── index.ts               # Public exports
 tests/                     # node:test suites + fixtures
-demo.ts                    # End-to-end walkthrough
+demo.ts                    # End-to-end walkthrough (data via API ports)
 ```
 
 ## Concepts
@@ -99,10 +112,26 @@ demo.ts                    # End-to-end walkthrough
 - **`Cart`** — accepts only finalized configurations in one currency, captures the chosen independent `Dealer`, and
   becomes immutable once submitted. Its immutable `CartSubmission` carries every configuration and the customer's
   contact details.
-- **`Enquiry` / `EnquiryService`** — records the hand-off of a submitted cart to an independent dealer. Purchase
-  orders and fulfilment deliberately remain out of scope.
+- **`Enquiry` / `EnquiryService`** — records the hand-off of a submitted cart to an independent dealer. Dealers are
+  resolved through the injected `DealerRepository` port. Purchase orders and fulfilment deliberately remain out of
+  scope.
 - **`ShowroomService`** — policies (slot grid, hold duration), cross-aggregate rules (no booking on reserved cars, no
   double-selling), and a customer registry (swap for a repository in a real app).
+
+## Ports & adapters (API-backed data)
+
+The domain never fetches its own data and contains no seed data. Data sources are declared as **ports** (repository
+interfaces) inside `src/domain`, speaking only in domain types:
+
+- `VehicleCatalogRepository` — read the configurable vehicle catalog.
+- `DealerRepository` — read the independent dealers.
+
+`src/infrastructure/api/` provides the **adapters**: `HttpApiClient` performs the HTTP GETs, `dto.ts` describes the wire
+shapes (prices as integer cents + currency), and `mappers.ts` converts DTOs into domain objects while the domain
+constructors re-validate every invariant. `EnquiryService` depends on the
+`DealerRepository` port, never on a concrete adapter, so the source can be swapped between an HTTP API, a database, or
+in-memory fixtures without touching the domain. `demo.ts` wires an in-memory API stub through the same ports; production
+points the ports at real endpoints with `HttpApiClient`.
 
 ## Conventions
 
@@ -137,13 +166,12 @@ npm run verify   # typecheck → biome → imports → void → knip → coverag
 ```
 
 Relative imports must use the **directory path** (`'../src'`), not an explicit
-`'../src/index'`, and void-returning calls must not be used as values
-(`assert.equal(publish(), undefined)` is a type-system assertion, not a test).
-`scripts/check-imports.mjs` and `scripts/check-void-expression.mjs` enforce both
-in `verify` and CI.
+`'../src/index'`, and void-returning calls must not be used as values (`assert.equal(publish(), undefined)` is a
+type-system assertion, not a test).
+`scripts/check-imports.mjs` and `scripts/check-void-expression.mjs` enforce both in `verify` and CI.
 
-The **pre-push hook** runs `verify` automatically on every `git push` and aborts the push on
-any failure. Install it once per clone:
+The **pre-push hook** runs `verify` automatically on every `git push` and aborts the push on any failure. Install it
+once per clone:
 
 ```bash
 npm run hooks:install   # sets core.hooksPath to scripts/hooks
@@ -151,8 +179,8 @@ npm run hooks:install   # sets core.hooksPath to scripts/hooks
 
 Emergency bypass (use deliberately, not habitually): `SKIP_VERIFY=1 git push`.
 
-As the final backstop, GitHub Actions (`.github/workflows/ci.yml`) runs all four gates on
-Node 22 and 24 for every push and pull request — so even a bypassed hook is caught remotely.
+As the final backstop, GitHub Actions (`.github/workflows/ci.yml`) runs all four gates on Node 22 and 24 for every push
+and pull request — so even a bypassed hook is caught remotely.
 
 ### Quick example
 
@@ -171,8 +199,8 @@ configurator.report(configuration); // { isValid, violations, totalPrice }
 unwrap(configurator.finalize(configuration)); // freeze — can no longer be modified
 ```
 
-See `demo.ts` for the full journey: browse a seeded catalog → configure and price two vehicles → save each to a cart
-→ select a seeded dealer → enter contact details → submit the complete enquiry.
+See `demo.ts` for the full journey: browse an API-served catalog → configure and price two vehicles → save each to a
+cart → select an API-served dealer → enter contact details → submit the complete enquiry.
 
 ## License
 

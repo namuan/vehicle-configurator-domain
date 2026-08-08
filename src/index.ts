@@ -21,6 +21,7 @@ export { calculatePrice } from './domain/configurator/price-calculator';
 export type { OptionGroup, VehicleDefinitionInput } from './domain/configurator/vehicle';
 // ---- Configurator ----------------------------------------------------------
 export { Option, VehicleDefinition } from './domain/configurator/vehicle';
+export type { VehicleCatalogRepository } from './domain/configurator/vehicle-catalog-repository';
 export type { DomainEvent, EventPublisher } from './domain/shared/entity';
 export { AggregateRoot, Entity, noopPublisher } from './domain/shared/entity';
 export { DomainError } from './domain/shared/errors';
@@ -50,6 +51,7 @@ export type {
 export { Cart } from './domain/showroom/cart';
 export { Customer } from './domain/showroom/customer';
 export { Dealer } from './domain/showroom/dealer';
+export type { DealerRepository } from './domain/showroom/dealer-repository';
 export type { EnquirySubmitted } from './domain/showroom/enquiry';
 export { Enquiry } from './domain/showroom/enquiry';
 export type { EnquiryServiceDeps } from './domain/showroom/enquiry-service';
@@ -75,3 +77,25 @@ export type {
 export { DEFAULT_SHOWROOM_POLICY, ShowroomService } from './domain/showroom/showroom-service';
 export type { TestDriveStatus, TestDriveStatusChanged } from './domain/showroom/test-drive';
 export { TestDriveBooking } from './domain/showroom/test-drive';
+
+// ---- Infrastructure: API adapters (ports & adapters) -----------------------
+export type { ApiClient } from './infrastructure/api/api-client';
+export { ApiError, HttpApiClient, isNotFound } from './infrastructure/api/api-client';
+export { DealerApiRepository } from './infrastructure/api/dealer-api-repository';
+export type {
+  DealerDto,
+  DealerPayload,
+  VehicleCatalogPayload,
+  VehicleDto,
+} from './infrastructure/api/dto';
+export {
+  parseDealer,
+  parseDealerPayload,
+  parseVehicle,
+  parseVehicleCatalogPayload,
+  toConstraint,
+  toDealer,
+  toMoney,
+  toVehicleDefinition,
+} from './infrastructure/api/mappers';
+export { VehicleCatalogApiRepository } from './infrastructure/api/vehicle-catalog-api-repository';
