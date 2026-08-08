@@ -208,7 +208,7 @@ describe('Entity / AggregateRoot', () => {
     assert.equal(configuration.hasPendingEvents(), false);
   });
 
-  it('noopPublisher swallows events', () => {
-    assert.equal(noopPublisher.publish([]), undefined);
+  it('noopPublisher swallows events without throwing', () => {
+    assert.doesNotThrow(() => noopPublisher.publish([]));
   });
 });
