@@ -49,6 +49,11 @@ export type {
 } from './domain/showroom/cart';
 export { Cart } from './domain/showroom/cart';
 export { Customer } from './domain/showroom/customer';
+export { Dealer } from './domain/showroom/dealer';
+export type { EnquirySubmitted } from './domain/showroom/enquiry';
+export { Enquiry } from './domain/showroom/enquiry';
+export type { EnquiryServiceDeps } from './domain/showroom/enquiry-service';
+export { EnquiryService } from './domain/showroom/enquiry-service';
 export type {
   InventoryAdded,
   InventoryItemInput,

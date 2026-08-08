@@ -6,9 +6,9 @@
  */
 import {
   ConfiguratorService,
+  EnquiryService,
   Money,
   Option,
-  ShowroomService,
   unwrap,
   VehicleDefinition,
 } from './src';
@@ -17,11 +17,11 @@ const fmtMoney = (money: Money): string => money.toString();
 
 function main(): void {
   const configurator = new ConfiguratorService({ idFactory: sequence('cfg') });
-  const showroomService = new ShowroomService({ idFactory: sequence('id') });
+  const enquiryService = new EnquiryService({ idFactory: sequence('id') });
 
   // The online showroom catalogue contains several configurable models.
   const catalogue = [buildAuroraSedan(), buildAuroraTrail()] as const;
-  const cart = showroomService.createCart();
+  const cart = enquiryService.createCart();
 
   console.log('== 1. Browse the showroom =======================================');
   for (const vehicle of catalogue) {
@@ -38,7 +38,7 @@ function main(): void {
   unwrap(configurator.selectOption(sedan, 'EXT_RED'));
   showPrice(sedan);
   unwrap(configurator.finalize(sedan));
-  unwrap(showroomService.addToCart(cart, sedan));
+  unwrap(enquiryService.addToCart(cart, sedan));
   console.log('  ✓ Sedan saved to cart');
 
   console.log('\n== 3. Back to the showroom: configure the Aurora Trail ==========');
@@ -49,7 +49,7 @@ function main(): void {
   unwrap(configurator.selectOption(trail, 'PKG_ADVENTURE'));
   showPrice(trail);
   unwrap(configurator.finalize(trail));
-  unwrap(showroomService.addToCart(cart, trail));
+  unwrap(enquiryService.addToCart(cart, trail));
   console.log('  ✓ Trail saved to cart');
 
   console.log('\n== 4. Review cart ===============================================');
@@ -60,26 +60,26 @@ function main(): void {
 
   console.log('\n== 5. Select dealer =============================================');
   const dealers = [
-    showroomService.createShowroom('Aurora Downtown', '1 Market Street'),
-    showroomService.createShowroom('Aurora West', '42 Sunset Boulevard'),
+    enquiryService.createDealer('Aurora Downtown', '1 Market Street'),
+    enquiryService.createDealer('Aurora West', '42 Sunset Boulevard'),
   ];
   for (const dealer of dealers) console.log(`  ${dealer.name} — ${dealer.location}`);
   const selectedDealer = dealers[1]!;
-  unwrap(showroomService.selectDealer(cart, selectedDealer));
+  unwrap(enquiryService.selectDealer(cart, selectedDealer));
   console.log(`  ✓ Selected ${selectedDealer.name}`);
 
   console.log('\n== 6. Enter personal details and submit =========================');
-  const customer = showroomService.registerCustomer(
-    'Ada Lovelace',
-    'ada@example.com',
-    '+1 555 0100',
+  const customer = enquiryService.createCustomer('Ada Lovelace', 'ada@example.com', '+1 555 0100');
+  const enquiry = unwrap(enquiryService.submit(cart, selectedDealer, customer));
+  console.log(
+    `  ✓ Submitted ${enquiry.submission.lines.length} configurations to ${selectedDealer.name}`,
   );
-  const submission = unwrap(showroomService.submitCart(cart, selectedDealer, customer.id));
-  console.log(`  ✓ Submitted ${submission.lines.length} configurations to ${selectedDealer.name}`);
-  console.log(`  Contact: ${submission.customer.name} <${submission.customer.email}>`);
-  console.log(`  Total requested: ${fmtMoney(submission.total)}`);
+  console.log(
+    `  Contact: ${enquiry.submission.customer.name} <${enquiry.submission.customer.email}>`,
+  );
+  console.log(`  Total requested: ${fmtMoney(enquiry.submission.total)}`);
 
-  console.log('\nDone — the dealer received an enquiry, not a confirmed purchase order.');
+  console.log('\nDone — the dealer received an enquiry; orders and fulfilment are out of scope.');
 }
 
 function showPrice(configuration: ReturnType<ConfiguratorService['createConfiguration']>): void {

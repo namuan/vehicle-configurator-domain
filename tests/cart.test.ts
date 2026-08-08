@@ -1,7 +1,16 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { Cart, ConfiguratorService, Customer, Money, Option, VehicleDefinition } from '../src';
-import { finalizedConfiguration, makeHarness, vehicle } from './harness';
+import {
+  Cart,
+  ConfiguratorService,
+  Customer,
+  Dealer,
+  EnquiryService,
+  Money,
+  Option,
+  VehicleDefinition,
+} from '../src';
+import { finalizedConfiguration, vehicle } from './harness';
 
 function finalizedConfig(id: string) {
   const configurator = new ConfiguratorService({ idFactory: () => id });
@@ -111,43 +120,82 @@ describe('Cart aggregate', () => {
   });
 });
 
-describe('Cart journey service', () => {
-  it('orchestrates a dealer enquiry and publishes cart events', () => {
-    const { service, published } = makeHarness();
-    const dealer = service.createShowroom('Aurora Downtown', '1 Market Street');
+describe('Enquiry journey service', () => {
+  it('hands a cart from the manufacturer showroom to an independent dealer', () => {
+    const published: string[] = [];
+    let next = 0;
+    const service = new EnquiryService({
+      idFactory: () => `id-${++next}`,
+      now: () => new Date('2025-01-06T08:00:00'),
+      publisher: { publish: (events) => published.push(...events.map((event) => event.type)) },
+    });
+    const dealer = service.createDealer('Aurora Downtown', '1 Market Street');
     const cart = service.createCart();
     const configuration = finalizedConfig('cfg-service');
-    const customer = service.registerCustomer('Ada Lovelace', 'ada@example.com');
+    const customer = service.createCustomer('Ada Lovelace', 'ada@example.com');
 
     assert.ok(service.addToCart(cart, configuration).ok);
     assert.ok(service.selectDealer(cart, dealer).ok);
-    const submitted = service.submitCart(cart, dealer, customer.id);
+    const submitted = service.submit(cart, dealer, customer);
     assert.ok(submitted.ok);
-    if (submitted.ok) assert.equal(submitted.value.customer.customerId, customer.id);
-    assert.deepEqual(
-      published.filter((event) => event.aggregateId === cart.id).map((event) => event.type),
-      ['cart.line-added', 'cart.dealer-selected', 'cart.submitted'],
-    );
+    if (submitted.ok) {
+      assert.equal(submitted.value.dealerId, dealer.id);
+      assert.equal(submitted.value.submission.customer.customerId, customer.id);
+      assert.equal(submitted.value.submittedAt.toISOString(), '2025-01-06T08:00:00.000Z');
+    }
+    assert.deepEqual(published, [
+      'cart.line-added',
+      'cart.dealer-selected',
+      'cart.submitted',
+      'enquiry.submitted',
+    ]);
   });
 
-  it('rejects unknown customers and submission to an unselected dealer', () => {
-    const { service } = makeHarness();
-    const selected = service.createShowroom('Aurora Downtown', '1 Market Street');
-    const other = service.createShowroom('Aurora West', '2 Market Street');
+  it('rejects a different dealer and preserves cart validation failures', () => {
+    let next = 0;
+    const service = new EnquiryService({ idFactory: () => `id-${++next}` });
+    const selected = service.createDealer('Aurora Downtown', '1 Market Street');
+    const other = service.createDealer('Aurora West', '2 Market Street');
     const cart = service.createCart();
+    const customer = service.createCustomer('Ada', 'ada@example.com');
 
-    const unknown = service.submitCart(cart, selected, 'ghost');
-    assert.ok(!unknown.ok);
-    if (!unknown.ok) assert.equal(unknown.error.code, 'CUSTOMER.NOT_FOUND');
+    const empty = service.submit(cart, selected, customer);
+    assert.ok(!empty.ok);
+    if (!empty.ok) assert.equal(empty.error.code, 'ENQUIRY.DEALER_MISMATCH');
+
+    assert.ok(service.selectDealer(cart, selected).ok);
+    const cartFailure = service.submit(cart, selected, customer);
+    assert.ok(!cartFailure.ok);
+    if (!cartFailure.ok) assert.equal(cartFailure.error.code, 'CART.EMPTY');
 
     assert.ok(service.addToCart(cart, finalizedConfig('cfg-service')).ok);
-    assert.ok(service.selectDealer(cart, selected).ok);
-    const mismatch = service.submitCart(
-      cart,
-      other,
-      service.registerCustomer('Ada', 'ada@example.com').id,
-    );
+    const mismatch = service.submit(cart, other, customer);
     assert.ok(!mismatch.ok);
-    if (!mismatch.ok) assert.equal(mismatch.error.code, 'CART.DEALER_MISMATCH');
+    if (!mismatch.ok) assert.equal(mismatch.error.code, 'ENQUIRY.DEALER_MISMATCH');
+  });
+
+  it('constructs and validates independent dealers and default dependencies', () => {
+    assert.throws(() => new Dealer('d', ' ', 'location'), /DEALER\.INVALID_NAME/);
+    assert.throws(() => new Dealer('d', 'Dealer', ' '), /DEALER\.INVALID_LOCATION/);
+
+    const service = new EnquiryService();
+    const dealer = service.createDealer('Dealer', 'Location');
+    const cart = service.createCart();
+    const customer = service.createCustomer('Ada', 'ada@example.com');
+    assert.match(dealer.id, /^[0-9a-f]{8}-[0-9a-f]{4}-/);
+    assert.ok(service.addToCart(cart, finalizedConfig('cfg-default')).ok);
+    assert.ok(service.selectDealer(cart, dealer).ok);
+    assert.ok(service.submit(cart, dealer, customer).ok);
+  });
+
+  it('falls back to generated identifiers without crypto.randomUUID', () => {
+    const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'crypto');
+    try {
+      // @ts-expect-error - temporarily removing the crypto global to exercise the fallback
+      delete globalThis.crypto;
+      assert.match(new EnquiryService().createCart().id, /^id_/);
+    } finally {
+      if (descriptor) Object.defineProperty(globalThis, 'crypto', descriptor);
+    }
   });
 });

@@ -7,8 +7,6 @@ import type { Money } from '../shared/money';
 import { fail, ok, type Result } from '../shared/result';
 import { isoWeekday, parseTimeOfDay, startOfLocalDay, TimeSlot } from '../shared/time-slot';
 import { VIN } from '../shared/vin';
-import type { CartSubmission } from './cart';
-import { Cart } from './cart';
 import { Customer } from './customer';
 import type { VehicleStatus } from './inventory';
 import { InventoryItem, Showroom } from './inventory';
@@ -140,44 +138,6 @@ export class ShowroomService {
       );
     }
     return ok(customer);
-  }
-
-  // --- Cart and dealer enquiries -------------------------------------------
-
-  createCart(): Cart {
-    return new Cart(this.newId(), this.now);
-  }
-
-  addToCart(cart: Cart, configuration: Configuration): Result<Cart> {
-    const result = cart.addConfiguration(configuration);
-    this.publish(cart);
-    return result;
-  }
-
-  selectDealer(cart: Cart, showroom: Showroom): Result<Cart> {
-    const result = cart.selectDealer(showroom.id);
-    this.publish(cart);
-    return result;
-  }
-
-  /**
-   * Submits the complete cart and registered customer contact to its selected
-   * dealer. This is an enquiry, not a purchase order or stock allocation.
-   */
-  submitCart(cart: Cart, showroom: Showroom, customerId: string): Result<CartSubmission> {
-    const customerCheck = this.requireCustomer(customerId);
-    if (!customerCheck.ok) return customerCheck;
-    if (cart.selectedDealerId !== showroom.id) {
-      return fail(
-        new DomainError('CART.DEALER_MISMATCH', 'Cart must be submitted to its selected dealer', {
-          selectedDealerId: cart.selectedDealerId,
-          dealerId: showroom.id,
-        }),
-      );
-    }
-    const result = cart.submit(customerCheck.value);
-    this.publish(cart);
-    return result;
   }
 
   // --- Stock ----------------------------------------------------------------

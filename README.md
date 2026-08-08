@@ -12,8 +12,8 @@
 
 - **Configurator** — build a vehicle from option groups (color, wheels, packages…), enforce compatibility rules, show
   MSRP + delivery + option pricing, and freeze the result.
-- **Cart & dealer enquiry** — collect multiple finalized configurations, select a dealer, then submit the cart and
-  contact details as an enquiry (without prematurely creating a purchase order).
+- **Cart & dealer enquiry** — collect multiple finalized configurations, select an independent dealer, then submit the
+  cart and contact details as an enquiry (without prematurely creating a purchase order).
 - **Showroom** — stock management with a strict `available → reserved → sold`
   lifecycle, policy-aligned test-drive bookings, time-boxed reservations, and purchase orders.
 - **Pure domain** — every dependency (ids, clock, event publisher) is injected; no framework, no I/O, fully
@@ -47,8 +47,11 @@ src/
 │       ├── test-drive.ts  #   Booking state machine
 │       ├── reservation.ts #   Time-boxed hold with clock-driven expiry
 │       ├── purchase-order.ts
-│       ├── cart.ts         # Multi-configuration cart and dealer enquiry payload
+│       ├── cart.ts         # Multi-configuration cart and enquiry payload
 │       ├── customer.ts
+│       ├── dealer.ts       # Independent retail partner
+│       ├── enquiry.ts      # Dealer-facing submitted enquiry
+│       ├── enquiry-service.ts
 │       └── showroom-service.ts
 ├── index.ts               # Public exports
 tests/                     # node:test suites + fixtures
@@ -93,11 +96,13 @@ demo.ts                    # End-to-end walkthrough
   clock.
 - **`PurchaseOrder`** — binds a customer + finalized configuration snapshot (+ optional stock VIN for lot sales);
   `confirmed → paid → delivered`.
-- **`Cart`** — accepts only finalized configurations in one currency, captures the chosen `Showroom` as dealer, and
+- **`Cart`** — accepts only finalized configurations in one currency, captures the chosen independent `Dealer`, and
   becomes immutable once submitted. Its immutable `CartSubmission` carries every configuration and the customer's
   contact details.
+- **`Enquiry` / `EnquiryService`** — records the hand-off of a submitted cart to an independent dealer. Purchase
+  orders and fulfilment deliberately remain out of scope.
 - **`ShowroomService`** — policies (slot grid, hold duration), cross-aggregate rules (no booking on reserved cars, no
-  double-selling), cart/dealer-enquiry orchestration, and a customer registry (swap for a repository in a real app).
+  double-selling), and a customer registry (swap for a repository in a real app).
 
 ## Conventions
 
