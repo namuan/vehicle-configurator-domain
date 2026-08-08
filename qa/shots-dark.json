@@ -1,0 +1,25 @@
+{
+  "url": "http://localhost:8123/app/ui/index.html",
+  "out": "docs/screenshots",
+  "viewport": { "width": 1440, "height": 900 },
+  "colorScheme": "dark",
+  "timeout": 15000,
+  "shots": [
+    {
+      "name": "07-catalog-dark",
+      "wait": ".vehicle-card",
+      "sleep": 300
+    },
+    {
+      "name": "08-configure-dark",
+      "steps": [
+        { "click": "[data-action=\"configure\"][data-sku=\"AUR-SEDAN-LR-2025\"]" },
+        { "wait": ".opt-group" },
+        { "click": "input[data-action=\"toggle\"][data-code=\"EXT_BLACK\"]" },
+        { "click": "input[data-action=\"toggle\"][data-code=\"WHEEL_20\"]" },
+        { "click": "input[data-action=\"toggle\"][data-code=\"INT_WHITE\"]" },
+        { "sleep": 250 }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "url": "http://localhost:8123/app/ui/index.html",
+  "out": "docs/screenshots",
+  "viewport": { "width": 1440, "height": 900 },
+  "colorScheme": "light",
+  "timeout": 15000,
+  "shots": [
+    {
+      "name": "01-catalog",
+      "wait": ".vehicle-card",
+      "sleep": 300
+    },
+    {
+      "name": "02-configure-sedan",
+      "steps": [
+        { "click": "[data-action=\"configure\"][data-sku=\"AUR-SEDAN-LR-2025\"]" },
+        { "wait": ".opt-group" },
+        { "click": "input[data-action=\"toggle\"][data-code=\"EXT_RED\"]" },
+        { "click": "input[data-action=\"toggle\"][data-code=\"WHEEL_20\"]" },
+        { "click": "input[data-action=\"toggle\"][data-code=\"INT_WHITE\"]" },
+        { "sleep": 250 }
+      ]
+    },
+    {
+      "name": "03-cart-two-vehicles",
+      "steps": [
+        { "click": "[data-action=\"save\"]" },
+        { "wait": ".cart-lines" },
+        { "click": "[data-action=\"catalog\"]" },
+        { "wait": ".vehicle-card" },
+        { "click": "[data-action=\"configure\"][data-sku=\"AUR-TRAIL-AWD-2025\"]" },
+        { "wait": ".opt-group" },
+        { "click": "input[data-action=\"toggle\"][data-code=\"EXT_GREEN\"]" },
+        { "click": "input[data-action=\"toggle\"][data-code=\"WHEEL_19\"]" },
+        { "click": "input[data-action=\"toggle\"][data-code=\"INT_CHARCOAL\"]" },
+        { "click": "input[data-action=\"toggle\"][data-code=\"PKG_ADVENTURE\"]" },
+        { "click": "[data-action=\"save\"]" },
+        { "wait": ".cart-lines" },
+        { "sleep": 250 }
+      ]
+    },
+    {
+      "name": "04-dealer",
+      "steps": [
+        { "click": "[data-action=\"to-dealer\"]" },
+        { "wait": ".dealer-card" },
+        { "click": "input[data-action=\"dealer\"][data-id=\"dealer-2\"]" },
+        { "sleep": 250 }
+      ]
+    },
+    {
+      "name": "05-checkout",
+      "steps": [
+        { "click": "[data-action=\"checkout\"]" },
+        { "wait": ".checkout-form" },
+        { "fill": { "sel": "input[name=\"name\"]", "value": "Ada Lovelace" } },
+        { "fill": { "sel": "input[name=\"email\"]", "value": "ada@example.com" } },
+        { "fill": { "sel": "input[name=\"phone\"]", "value": "+1 555 0100" } },
+        { "sleep": 250 }
+      ]
+    },
+    {
+      "name": "06-enquiry-sent",
+      "steps": [
+        { "click": ".checkout-form button[type=\"submit\"]" },
+        { "wait": ".step-done" },
+        { "sleep": 300 }
+      ]
+    }
+  ]
+}

@@ -3,933 +3,722 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Vehicle Configurator &amp; Showroom — Domain Model</title>
+<title>Vehicle Configurator &amp; Dealer Enquiry — Domain Model</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Fragment+Mono:wght@400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-/* ================= THEME — blueprint on paper ================= */
-:root {
-  --font-body: 'Space Grotesk', system-ui, sans-serif;
-  --font-mono: 'Fragment Mono', 'SF Mono', Consolas, monospace;
-
-  --bg: #f3f0e8;
-  --surface: #fbfaf5;
-  --surface2: #ede9de;
-  --elevated: #fffdf7;
-  --border: rgba(31, 45, 60, 0.13);
-  --border-strong: rgba(31, 45, 60, 0.30);
-  --text: #22303f;
-  --text-dim: #5f6d7c;
-  --blueprint: #2c4a7c;
-
-  --cfg: #c2541f;
-  --cfg-dim: rgba(194, 84, 31, 0.10);
-  --cfg-strong: #7a3410;
-  --shr: #0e6f6b;
-  --shr-dim: rgba(14, 111, 107, 0.10);
-  --shr-strong: #0a4542;
-  --shd: #a86f0a;
-  --shd-dim: rgba(168, 111, 10, 0.10);
-  --shd-strong: #5c3c04;
-  --ok: #2e7d4f;
-  --bad: #b3392b;
-  --svc: #4a5c74;
-  --svc-dim: rgba(74, 92, 116, 0.10);
-}
-
-@media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0d1522;
-    --surface: #142030;
-    --surface2: #1b2a3e;
-    --elevated: #182741;
-    --border: rgba(190, 214, 240, 0.11);
-    --border-strong: rgba(190, 214, 240, 0.30);
-    --text: #dbe6f2;
-    --text-dim: #8fa2b8;
-    --blueprint: #6f93c9;
+    --font-display: 'Instrument Serif', Georgia, serif;
+    --font-body: 'Source Sans 3', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', 'SF Mono', Consolas, monospace;
 
-    --cfg: #e0854f;
-    --cfg-dim: rgba(224, 133, 79, 0.13);
-    --cfg-strong: #f2b28a;
-    --shr: #4db6ae;
-    --shr-dim: rgba(77, 182, 174, 0.13);
-    --shr-strong: #8fd9d3;
-    --shd: #d9a441;
-    --shd-dim: rgba(217, 164, 65, 0.13);
-    --shd-strong: #ecc97e;
-    --ok: #5bbd7f;
-    --bad: #e07060;
-    --svc: #93a7c0;
-    --svc-dim: rgba(147, 167, 192, 0.12);
+    --bg: #faf8f3;
+    --surface: #ffffff;
+    --surface-elevated: #fffdf7;
+    --border: rgba(30, 42, 58, 0.12);
+    --border-bright: rgba(30, 42, 58, 0.24);
+    --text: #26303c;
+    --text-bright: #161d26;
+    --text-dim: #6d7380;
+
+    --accent: #1e3a5f;
+    --accent-dim: rgba(30, 58, 95, 0.09);
+    --gold: #a8842c;
+    --gold-dim: rgba(168, 132, 44, 0.12);
+
+    --ctx-config: #1e3a5f;
+    --ctx-config-dim: rgba(30, 58, 95, 0.10);
+    --ctx-enquiry: #bf4a1f;
+    --ctx-enquiry-dim: rgba(191, 74, 31, 0.10);
+    --ctx-showroom: #5c7a3a;
+    --ctx-showroom-dim: rgba(92, 122, 58, 0.12);
+    --ctx-shared: #5d6770;
+    --ctx-shared-dim: rgba(93, 103, 112, 0.10);
+    --ctx-infra: #8a6d3b;
+    --ctx-infra-dim: rgba(138, 109, 59, 0.10);
+
+    --green: #4d7c0f;
+    --green-dim: rgba(77, 124, 15, 0.10);
+    --red: #b3261e;
+    --red-dim: rgba(179, 38, 30, 0.08);
+    --amber: #b45309;
+    --amber-dim: rgba(180, 83, 9, 0.10);
   }
-}
 
-/* ================= BASE ================= */
-* { margin: 0; padding: 0; box-sizing: border-box; }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12161d;
+      --surface: #181d26;
+      --surface-elevated: #1e2530;
+      --border: rgba(226, 222, 210, 0.09);
+      --border-bright: rgba(226, 222, 210, 0.18);
+      --text: #dcd6ca;
+      --text-bright: #f0ece2;
+      --text-dim: #98a0ab;
 
-html { scroll-behavior: smooth; }
+      --accent: #9db8d8;
+      --accent-dim: rgba(157, 184, 216, 0.12);
+      --gold: #d4b06a;
+      --gold-dim: rgba(212, 176, 106, 0.12);
 
-body {
-  background-color: var(--bg);
-  background-image:
-    linear-gradient(rgba(44, 74, 124, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(44, 74, 124, 0.05) 1px, transparent 1px);
-  background-size: 26px 26px;
-  color: var(--text);
-  font-family: var(--font-body);
-  padding: 32px 40px 80px;
-  min-height: 100vh;
-  overflow-wrap: break-word;
-}
+      --ctx-config: #9db8d8;
+      --ctx-config-dim: rgba(157, 184, 216, 0.14);
+      --ctx-enquiry: #e08a5f;
+      --ctx-enquiry-dim: rgba(224, 138, 95, 0.14);
+      --ctx-showroom: #a3c07a;
+      --ctx-showroom-dim: rgba(163, 192, 122, 0.14);
+      --ctx-shared: #a8b0b9;
+      --ctx-shared-dim: rgba(168, 176, 185, 0.12);
+      --ctx-infra: #cfae72;
+      --ctx-infra-dim: rgba(207, 174, 114, 0.14);
 
-.wrap {
-  max-width: 1280px;
-  margin: 0 auto;
-  display: grid;
-  grid-template-columns: 170px 1fr;
-  gap: 0 40px;
-}
-.main { min-width: 0; }
-
-code {
-  font-family: var(--font-mono);
-  font-size: 0.92em;
-  background: var(--svc-dim);
-  color: var(--svc);
-  padding: 1px 5px;
-  border-radius: 3px;
-}
-
-/* ================= TOC ================= */
-.toc {
-  position: sticky;
-  top: 24px;
-  align-self: start;
-  padding: 14px 0;
-  grid-row: 1 / -1;
-  max-height: calc(100dvh - 48px);
-  overflow-y: auto;
-}
-.toc::-webkit-scrollbar { width: 3px; }
-.toc::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 2px; }
-
-.toc-title {
-  font-family: var(--font-mono);
-  font-size: 9px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 2px;
-  color: var(--text-dim);
-  padding: 0 0 10px;
-  margin-bottom: 8px;
-  border-bottom: 1px solid var(--border);
-}
-
-.toc a {
-  display: block;
-  font-size: 11px;
-  color: var(--text-dim);
-  text-decoration: none;
-  padding: 4px 8px;
-  border-radius: 5px;
-  border-left: 2px solid transparent;
-  transition: all 0.15s;
-  line-height: 1.4;
-  margin-bottom: 1px;
-}
-.toc a:hover { color: var(--text); background: var(--surface2); }
-.toc a.active { color: var(--text); border-left-color: var(--cfg); background: var(--surface); }
-
-/* ================= HERO ================= */
-.hero { padding: 28px 0 8px; }
-
-.hero__meta {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  flex-wrap: wrap;
-  margin-bottom: 14px;
-}
-.hero__tag {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  color: var(--blueprint);
-  border: 1px solid var(--border-strong);
-  padding: 4px 10px;
-  border-radius: 3px;
-}
-
-.stamp {
-  display: inline-block;
-  border: 2px solid var(--cfg);
-  color: var(--cfg);
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 2.5px;
-  text-transform: uppercase;
-  padding: 5px 12px;
-  transform: rotate(-3deg);
-  border-radius: 3px;
-  outline: 1.5px dashed var(--cfg);
-  outline-offset: -6px;
-  opacity: 0.85;
-}
-
-h1 {
-  font-size: clamp(30px, 4.4vw, 46px);
-  font-weight: 700;
-  letter-spacing: -1.2px;
-  line-height: 1.05;
-  text-wrap: balance;
-  margin-bottom: 10px;
-}
-
-.hero__sub {
-  font-family: var(--font-mono);
-  font-size: 13px;
-  color: var(--text-dim);
-  margin-bottom: 18px;
-}
-.hero__sub b { color: var(--cfg-strong); font-weight: 400; }
-.hero__sub b.shr { color: var(--shr-strong); }
-
-.lead {
-  font-size: 16px;
-  line-height: 1.65;
-  color: var(--text-dim);
-  max-width: 760px;
-  margin-bottom: 26px;
-}
-
-/* KPI row */
-.kpi-row {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 14px;
-  margin-bottom: 30px;
-}
-.kpi {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 16px 18px;
-  position: relative;
-  animation: fadeScale 0.35s ease-out both;
-  animation-delay: calc(var(--i, 0) * 0.06s);
-}
-.kpi::before {
-  content: '';
-  position: absolute;
-  top: 0; left: 0; right: 0;
-  height: 2px;
-  background: var(--kpi-accent, var(--blueprint));
-}
-.kpi__value {
-  font-family: var(--font-mono);
-  font-size: 26px;
-  font-weight: 400;
-  letter-spacing: -1px;
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums;
-  color: var(--kpi-accent, var(--blueprint));
-}
-.kpi__label {
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 1.4px;
-  color: var(--text-dim);
-  margin-top: 6px;
-}
-
-/* Principles strip */
-.principles {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-  gap: 14px;
-  margin-bottom: 8px;
-}
-.principle {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--blueprint);
-  border-radius: 6px;
-  padding: 14px 16px;
-  font-size: 12.5px;
-  line-height: 1.55;
-  color: var(--text-dim);
-}
-.principle b {
-  display: block;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 1.2px;
-  color: var(--text);
-  margin-bottom: 4px;
-}
-
-/* ================= SECTION HEADERS ================= */
-.sec-head {
-  display: flex;
-  align-items: baseline;
-  gap: 14px;
-  margin: 58px 0 22px;
-  scroll-margin-top: 24px;
-}
-.sec-head__num {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  border: 1.5px solid var(--border-strong);
-  padding: 4px 8px;
-  color: var(--sec-accent, var(--cfg));
-  border-radius: 3px;
-  flex-shrink: 0;
-}
-.sec-head h2 {
-  font-size: 24px;
-  font-weight: 700;
-  letter-spacing: -0.6px;
-  line-height: 1.15;
-}
-.sec-head__sub {
-  font-size: 13px;
-  color: var(--text-dim);
-  margin-top: 3px;
-  max-width: 640px;
-}
-.sec-head__rule {
-  flex: 1;
-  height: 1px;
-  background: repeating-linear-gradient(90deg, var(--border-strong) 0 6px, transparent 6px 12px);
-  align-self: center;
-  min-width: 24px;
-}
-
-/* ================= CARDS ================= */
-.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
-.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
-.grid-2 > *, .grid-3 > * { min-width: 0; }
-@media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
-
-.blk {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 18px 20px;
-  position: relative;
-  animation: fadeUp 0.4s ease-out both;
-  animation-delay: calc(var(--i, 0) * 0.05s);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-.blk:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 14px rgba(20, 30, 45, 0.10);
-}
-.blk--cfg { border-top: 2px solid var(--cfg); }
-.blk--shr { border-top: 2px solid var(--shr); }
-.blk--shd { border-top: 2px solid var(--shd); }
-.blk--svc { border-top: 2px solid var(--svc); }
-
-.blk__label {
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 1.6px;
-  color: var(--blk-accent, var(--cfg));
-  margin-bottom: 6px;
-}
-.blk__title { font-size: 15.5px; font-weight: 700; letter-spacing: -0.3px; margin-bottom: 4px; }
-.blk__path {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  color: var(--text-dim);
-  margin-bottom: 10px;
-}
-.blk p { font-size: 12.5px; line-height: 1.6; color: var(--text-dim); margin-bottom: 10px; }
-.blk p:last-child { margin-bottom: 0; }
-
-.node-list { list-style: none; margin: 0; font-size: 12px; line-height: 1.75; }
-.node-list li { padding-left: 15px; position: relative; color: var(--text-dim); }
-.node-list li::before {
-  content: '›';
-  color: var(--blk-accent, var(--cfg));
-  font-weight: 700;
-  position: absolute;
-  left: 2px;
-}
-.node-list li b { color: var(--text); font-weight: 600; }
-
-.tag {
-  display: inline-block;
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  font-weight: 500;
-  padding: 2px 8px;
-  border-radius: 3px;
-  margin: 0 4px 4px 0;
-  background: var(--tag-bg, var(--svc-dim));
-  color: var(--tag-fg, var(--svc));
-  border: 1px solid transparent;
-}
-.tag--cfg { --tag-bg: var(--cfg-dim); --tag-fg: var(--cfg-strong); }
-.tag--shr { --tag-bg: var(--shr-dim); --tag-fg: var(--shr-strong); }
-.tag--shd { --tag-bg: var(--shd-dim); --tag-fg: var(--shd-strong); }
-
-/* code block */
-.code-block {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  line-height: 1.6;
-  background: var(--surface2);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 14px 16px;
-  overflow-x: auto;
-  white-space: pre-wrap;
-  word-break: break-word;
-  color: var(--text);
-}
-.code-block--recessed {
-  background: color-mix(in srgb, var(--bg) 72%, var(--surface) 28%);
-  box-shadow: inset 0 1px 3px rgba(20, 30, 45, 0.08);
-}
-
-/* ================= MERMAID ================= */
-.mermaid-wrap {
-  position: relative;
-  background: var(--surface);
-  border: 1px solid var(--border-strong);
-  border-radius: 10px;
-  padding: 36px 24px 24px;
-  overflow: auto;
-  margin-bottom: 14px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 420px;
-  scrollbar-width: thin;
-  scrollbar-color: var(--border-strong) transparent;
-}
-.mermaid-wrap::-webkit-scrollbar { width: 6px; height: 6px; }
-.mermaid-wrap::-webkit-scrollbar-track { background: transparent; }
-.mermaid-wrap::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
-.mermaid-wrap .mermaid { zoom: 1.35; }
-.mermaid-wrap { cursor: grab; }
-.mermaid-wrap.is-panning { cursor: grabbing; user-select: none; }
-
-.zoom-controls {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  display: flex;
-  gap: 2px;
-  z-index: 10;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 5px;
-  padding: 2px;
-}
-.zoom-controls button {
-  width: 26px;
-  height: 26px;
-  border: none;
-  background: transparent;
-  color: var(--text-dim);
-  font-family: var(--font-mono);
-  font-size: 13px;
-  cursor: pointer;
-  border-radius: 3px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background 0.15s ease, color 0.15s ease;
-}
-.zoom-controls button:hover { background: var(--surface2); color: var(--text); }
-
-/* Mermaid node theming — CSS overrides keep diagrams theme-aware */
-.mermaid .nodeLabel {
-  font-family: var(--font-mono) !important;
-  font-size: 13.5px !important;
-  line-height: 1.45 !important;
-}
-.mermaid .edgeLabel {
-  font-family: var(--font-mono) !important;
-  font-size: 11px !important;
-  background: var(--surface) !important;
-  color: var(--text-dim) !important;
-  padding: 0 3px !important;
-  border-radius: 2px;
-}
-.mermaid .cluster rect {
-  fill: color-mix(in srgb, var(--surface2) 55%, transparent) !important;
-  stroke: var(--border-strong) !important;
-  stroke-dasharray: 3 3 !important;
-}
-.mermaid .cluster-label span {
-  font-family: var(--font-mono) !important;
-  font-size: 11.5px !important;
-  font-weight: 600 !important;
-  letter-spacing: 1px !important;
-  text-transform: uppercase !important;
-  color: var(--text-dim) !important;
-  background: var(--surface) !important;
-  padding: 2px 6px !important;
-  border-radius: 3px;
-}
-.mermaid .node.cfg rect, .mermaid g.cfg rect, .mermaid .cfg rect {
-  fill: var(--cfg-dim) !important;
-  stroke: var(--cfg) !important;
-  stroke-width: 1.6px !important;
-}
-.mermaid .node.cfg .nodeLabel, .mermaid .cfg .nodeLabel { color: var(--cfg-strong) !important; }
-.mermaid .node.shr rect, .mermaid g.shr rect, .mermaid .shr rect {
-  fill: var(--shr-dim) !important;
-  stroke: var(--shr) !important;
-  stroke-width: 1.6px !important;
-}
-.mermaid .node.shr .nodeLabel, .mermaid .shr .nodeLabel { color: var(--shr-strong) !important; }
-.mermaid .node.shd rect, .mermaid g.shd rect, .mermaid .shd rect {
-  fill: var(--shd-dim) !important;
-  stroke: var(--shd) !important;
-  stroke-width: 1.6px !important;
-}
-.mermaid .node.shd .nodeLabel, .mermaid .shd .nodeLabel { color: var(--shd-strong) !important; }
-.mermaid .node.svc rect, .mermaid g.svc rect, .mermaid .svc rect {
-  fill: var(--svc-dim) !important;
-  stroke: var(--svc) !important;
-  stroke-width: 1.6px !important;
-}
-.mermaid .node.svc .nodeLabel, .mermaid .svc .nodeLabel { color: var(--svc) !important; }
-.mermaid .node.agg rect, .mermaid g.agg rect, .mermaid .agg rect { stroke-width: 2.6px !important; }
-.mermaid .edgePath .path { stroke-width: 1.4px !important; }
-
-.legend { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 6px; }
-.legend-item {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  color: var(--text-dim);
-}
-.legend-swatch { width: 14px; height: 8px; border-radius: 2px; border: 1.5px solid currentColor; }
-
-/* ================= SEAM / BRIDGE ================= */
-.bridge {
-  display: grid;
-  grid-template-columns: 1fr 46px 1.15fr 46px 1fr;
-  gap: 10px;
-  align-items: stretch;
-  margin-bottom: 18px;
-}
-.bridge > * { min-width: 0; }
-.bridge__side { display: flex; }
-.bridge__side .blk { flex: 1; }
-.bridge__arrow {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--shd);
-}
-.bridge__arrow svg { width: 30px; height: 20px; flex-shrink: 0; }
-
-.contract {
-  position: relative;
-  background: var(--surface);
-  border: 1.5px dashed var(--shd);
-  border-radius: 8px;
-  padding: 18px 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.contract::before, .contract::after {
-  content: '+';
-  position: absolute;
-  font-family: var(--font-mono);
-  font-size: 13px;
-  color: var(--shd);
-  line-height: 1;
-}
-.contract::before { top: -8px; left: -8px; }
-.contract::after { bottom: -8px; right: -8px; }
-.contract__title {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 1.6px;
-  color: var(--shd-strong);
-  text-align: center;
-}
-.contract__fields {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  line-height: 1.9;
-  background: var(--surface2);
-  border: 1px solid var(--border);
-  border-radius: 5px;
-  padding: 10px 14px;
-  color: var(--text);
-}
-.contract__fields .cm { color: var(--text-dim); }
-.contract__guards { display: flex; flex-direction: column; gap: 6px; }
-.guard {
-  font-size: 11px;
-  line-height: 1.5;
-  color: var(--text-dim);
-  background: var(--shd-dim);
-  border-radius: 5px;
-  padding: 8px 10px;
-}
-.guard b { color: var(--shd-strong); font-family: var(--font-mono); font-weight: 600; font-size: 10.5px; }
-
-.seam-note {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 14px;
-  margin-bottom: 10px;
-}
-
-/* ================= STATE MACHINES ================= */
-.sm-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-}
-@media (max-width: 900px) { .sm-grid { grid-template-columns: 1fr; } }
-.sm-grid > * { min-width: 0; }
-
-.sm {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 16px 18px;
-  animation: fadeUp 0.4s ease-out both;
-  animation-delay: calc(var(--i, 0) * 0.05s);
-}
-.sm__title {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 1.2px;
-  color: var(--sm-accent, var(--cfg));
-  margin-bottom: 2px;
-}
-.sm__file { font-family: var(--font-mono); font-size: 9.5px; color: var(--text-dim); margin-bottom: 12px; }
-.sm__flow { display: flex; align-items: flex-end; flex-wrap: wrap; row-gap: 8px; }
-.sm-node {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  padding: 5px 11px;
-  border-radius: 999px;
-  border: 1.5px solid var(--sm-accent, var(--cfg));
-  color: var(--sm-fg, var(--cfg-strong));
-  background: var(--sm-dim, var(--cfg-dim));
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-.sm-node--terminal { position: relative; }
-.sm-node--terminal::after {
-  content: 'T';
-  position: absolute;
-  top: -7px;
-  right: -7px;
-  width: 13px;
-  height: 13px;
-  border-radius: 50%;
-  background: var(--sm-accent, var(--cfg));
-  color: var(--surface);
-  font-size: 8px;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.sm-edge {
-  position: relative;
-  min-width: 38px;
-  flex: 1 1 38px;
-  padding: 0 4px 0 2px;
-}
-.sm-edge::before {
-  content: '';
-  position: absolute;
-  left: 0; right: 0; bottom: 5px;
-  border-top: 1.5px solid var(--border-strong);
-}
-.sm-edge::after {
-  content: '';
-  position: absolute;
-  right: 0; bottom: 1px;
-  border-top: 4px solid transparent;
-  border-bottom: 4px solid transparent;
-  border-left: 6px solid var(--border-strong);
-}
-.sm-edge__labels {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1px;
-  position: relative;
-  z-index: 1;
-  margin-bottom: 10px;
-}
-.sm-edge__labels span {
-  font-family: var(--font-mono);
-  font-size: 9px;
-  color: var(--text-dim);
-  white-space: nowrap;
-  background: var(--surface);
-  padding: 0 3px;
-  border-radius: 2px;
-}
-.sm__note {
-  font-size: 11px;
-  line-height: 1.55;
-  color: var(--text-dim);
-  margin-top: 10px;
-  padding-top: 8px;
-  border-top: 1px dashed var(--border);
-}
-.sm__note code { font-size: 9.5px; }
-
-/* ================= TABLES ================= */
-.table-wrap {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  overflow: hidden;
-}
-.table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-.data-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 12.5px;
-  line-height: 1.55;
-}
-.data-table thead { position: sticky; top: 0; z-index: 2; }
-.data-table th {
-  background: var(--surface2);
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  color: var(--text-dim);
-  text-align: left;
-  padding: 11px 16px;
-  border-bottom: 2px solid var(--border-strong);
-  white-space: nowrap;
-}
-.data-table td {
-  padding: 10px 16px;
-  border-bottom: 1px solid var(--border);
-  vertical-align: top;
-  color: var(--text);
-}
-.data-table .wide { min-width: 240px; max-width: 480px; }
-.data-table td code { font-size: 10.5px; }
-.data-table tbody tr:nth-child(even) { background: color-mix(in srgb, var(--surface2) 45%, transparent); }
-.data-table tbody tr { transition: background 0.15s ease; }
-.data-table tbody tr:hover { background: var(--border); }
-.data-table tbody tr:last-child td { border-bottom: none; }
-.data-table small { display: block; color: var(--text-dim); font-size: 10.5px; margin-top: 2px; }
-
-/* ================= COLLAPSIBLE ================= */
-details.collapsible {
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  overflow: hidden;
-  margin-top: 40px;
-}
-details.collapsible summary {
-  padding: 14px 20px;
-  background: var(--surface);
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  font-weight: 600;
-  cursor: pointer;
-  list-style: none;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--text);
-  transition: background 0.15s ease;
-}
-details.collapsible summary:hover { background: var(--elevated); }
-details.collapsible summary::-webkit-details-marker { display: none; }
-details.collapsible summary::before {
-  content: '▸';
-  font-size: 10px;
-  color: var(--text-dim);
-  transition: transform 0.15s ease;
-}
-details.collapsible[open] summary::before { transform: rotate(90deg); }
-details.collapsible .collapsible__body { padding: 16px 20px; border-top: 1px solid var(--border); }
-
-.dir-tree {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  line-height: 1.75;
-  overflow-x: auto;
-  white-space: pre;
-  color: var(--text);
-}
-.dir-tree .ann { color: var(--text-dim); font-size: 10.5px; font-style: italic; }
-.dir-tree .hl-cfg { color: var(--cfg-strong); font-weight: 600; }
-.dir-tree .hl-shr { color: var(--shr-strong); font-weight: 600; }
-.dir-tree .hl-shd { color: var(--shd-strong); font-weight: 600; }
-
-footer {
-  margin-top: 40px;
-  padding-top: 20px;
-  border-top: 1px solid var(--border);
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  color: var(--text-dim);
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-
-/* ================= ANIMATION ================= */
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-@keyframes fadeScale {
-  from { opacity: 0; transform: scale(0.94); }
-  to { opacity: 1; transform: scale(1); }
-}
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-delay: 0ms !important;
-    transition-duration: 0.01ms !important;
+      --green: #9ac95e;
+      --green-dim: rgba(154, 201, 94, 0.12);
+      --red: #e27974;
+      --red-dim: rgba(226, 121, 116, 0.10);
+      --amber: #e2a25b;
+      --amber-dim: rgba(226, 162, 91, 0.12);
+    }
   }
-  html { scroll-behavior: auto; }
-}
 
-/* ================= RESPONSIVE ================= */
-@media (max-width: 1000px) {
-  .wrap { grid-template-columns: 1fr; padding-top: 0; }
-  body { padding-top: 0; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--font-body);
+    color: var(--text);
+    line-height: 1.6;
+    overflow-wrap: break-word;
+    background: var(--bg);
+    background-image:
+      radial-gradient(ellipse 80% 40% at 20% 0%, var(--accent-dim) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 90% 10%, var(--gold-dim) 0%, transparent 55%);
+    background-attachment: fixed;
+  }
+
+  .wrap {
+    max-width: 1380px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 190px 1fr;
+    gap: 0 44px;
+    padding: 0 28px;
+  }
+  .main { min-width: 0; padding: 0 0 120px; }
+
+  /* ---------- TOC ---------- */
   .toc {
     position: sticky;
     top: 0;
-    z-index: 200;
-    max-height: none;
-    display: flex;
-    gap: 4px;
-    align-items: center;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    background: color-mix(in srgb, var(--bg) 88%, transparent);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    border-bottom: 1px solid var(--border);
-    padding: 10px 0;
-    margin: 0 -40px;
-    padding-left: 40px;
-    padding-right: 40px;
-    grid-row: auto;
+    align-self: start;
+    padding: 40px 0 24px;
+    max-height: 100dvh;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
   }
-  .toc::-webkit-scrollbar { display: none; }
-  .toc-title { display: none; }
-  .toc a {
-    white-space: nowrap;
-    flex-shrink: 0;
-    border-left: none;
-    border-bottom: 2px solid transparent;
-    border-radius: 4px 4px 0 0;
-    padding: 6px 10px;
+  .toc-title {
+    font-family: var(--font-mono);
     font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+    padding: 0 10px 12px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--border);
   }
-  .toc a.active { border-left: none; border-bottom-color: var(--cfg); background: var(--surface); }
-  .main { padding-top: 20px; }
-  .sec-head { scroll-margin-top: 56px; }
-  .bridge { grid-template-columns: 1fr; }
-  .bridge__arrow { transform: rotate(90deg); padding: 4px 0; }
-}
-@media (max-width: 768px) {
-  body { padding: 0 16px 60px; }
-  .toc { margin: 0 -16px; padding-left: 16px; padding-right: 16px; }
-  h1 { font-size: 30px; }
-}
+  .toc a {
+    display: block;
+    font-size: 12px;
+    color: var(--text-dim);
+    text-decoration: none;
+    padding: 5px 10px;
+    border-radius: 6px;
+    border-left: 2px solid transparent;
+    transition: all 0.15s;
+    line-height: 1.4;
+  }
+  .toc a:hover { color: var(--text); background: var(--surface); }
+  .toc a.active { color: var(--text-bright); border-left-color: var(--gold); background: var(--surface); }
+
+  @media (max-width: 1000px) {
+    .wrap { grid-template-columns: 1fr; padding: 0; gap: 0; }
+    .main { padding: 0 20px 100px; }
+    .toc {
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      max-height: none;
+      display: flex;
+      gap: 4px;
+      align-items: center;
+      overflow-x: auto;
+      padding: 8px 16px;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      scrollbar-width: none;
+    }
+    .toc::-webkit-scrollbar { display: none; }
+    .toc-title { display: none; }
+    .toc a { white-space: nowrap; padding: 5px 10px; font-size: 12px; }
+  }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    padding: 72px 0 40px;
+    max-width: 880px;
+  }
+  .hero__kicker {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2.5px;
+    color: var(--gold);
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .hero__kicker::before {
+    content: '';
+    width: 26px;
+    height: 1px;
+    background: currentColor;
+  }
+  .hero h1 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(40px, 6vw, 68px);
+    line-height: 1.02;
+    letter-spacing: -0.5px;
+    color: var(--text-bright);
+    margin: 0 0 22px;
+  }
+  .hero h1 em { font-style: italic; color: var(--accent); }
+  .hero__lede {
+    font-size: 20px;
+    line-height: 1.55;
+    color: var(--text-dim);
+    max-width: 640px;
+    margin: 0;
+  }
+  .hero__lede strong { color: var(--text); font-weight: 600; }
+
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 14px;
+    margin: 44px 0 8px;
+  }
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    box-shadow: 0 2px 10px rgba(22, 29, 38, 0.05);
+    animation: fadeUp 0.45s ease-out both;
+  }
+  .kpi-card__value {
+    font-family: var(--font-display);
+    font-size: 34px;
+    line-height: 1;
+    color: var(--text-bright);
+    letter-spacing: 0.2px;
+  }
+  .kpi-card__label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text-dim);
+    margin-top: 8px;
+  }
+
+  /* ---------- Section headers ---------- */
+  .sec { margin-top: 88px; }
+  .sec-head {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    margin-bottom: 26px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 14px;
+  }
+  .sec-head__num {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 1px;
+  }
+  .sec-head h2 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(26px, 3.4vw, 38px);
+    color: var(--text-bright);
+    margin: 0;
+    line-height: 1.1;
+  }
+  .sec-head__tag {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    white-space: nowrap;
+    align-self: center;
+  }
+  .tag-config { background: var(--ctx-config-dim); color: var(--ctx-config); }
+  .tag-enquiry { background: var(--ctx-enquiry-dim); color: var(--ctx-enquiry); }
+  .tag-showroom { background: var(--ctx-showroom-dim); color: var(--ctx-showroom); }
+  .tag-shared { background: var(--ctx-shared-dim); color: var(--ctx-shared); }
+  .tag-infra { background: var(--ctx-infra-dim); color: var(--ctx-infra); }
+
+  .lead {
+    font-size: 18px;
+    line-height: 1.6;
+    color: var(--text-dim);
+    max-width: 72ch;
+    margin: 0 0 26px;
+  }
+
+  /* ---------- Cards ---------- */
+  .ve-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 22px;
+    position: relative;
+    min-width: 0;
+    animation: fadeUp 0.45s ease-out both;
+  }
+  .ve-card--elevated {
+    background: var(--surface-elevated);
+    box-shadow: 0 3px 14px rgba(22, 29, 38, 0.07), 0 1px 3px rgba(22, 29, 38, 0.04);
+  }
+  .ve-card--accent-config { border-left: 3px solid var(--ctx-config); }
+  .ve-card--accent-enquiry { border-left: 3px solid var(--ctx-enquiry); }
+  .ve-card--accent-showroom { border-left: 3px solid var(--ctx-showroom); }
+  .ve-card--accent-shared { border-left: 3px solid var(--ctx-shared); }
+  .ve-card--accent-infra { border-left: 3px solid var(--ctx-infra); }
+
+  .ve-card__label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ve-card__label::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+    flex-shrink: 0;
+  }
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 16px;
+  }
+  .card-grid--2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .card-grid > *, .card-grid--2 > * { min-width: 0; }
+  .ve-card h3 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 22px;
+    margin: 0 0 8px;
+    color: var(--text-bright);
+  }
+  .ve-card p { margin: 0 0 10px; font-size: 14px; color: var(--text); }
+  .ve-card p:last-child { margin-bottom: 0; }
+  .ve-card code {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    background: var(--accent-dim);
+    color: var(--accent);
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+
+  .node-list { list-style: none; padding: 0; margin: 10px 0 0; font-size: 13px; line-height: 1.9; }
+  .node-list li { padding-left: 16px; position: relative; color: var(--text); }
+  .node-list li::before {
+    content: '›';
+    position: absolute;
+    left: 2px;
+    color: var(--gold);
+    font-weight: 700;
+  }
+  .node-list code {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    background: var(--accent-dim);
+    color: var(--accent);
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+  .node-list .dim { color: var(--text-dim); }
+
+  /* ---------- Lifecycle strip ---------- */
+  .lifecycle {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 4px 0 14px;
+  }
+  .lc-state {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--ctx-config);
+    color: var(--ctx-config);
+    background: var(--ctx-config-dim);
+    white-space: nowrap;
+  }
+  .lc-state--terminal {
+    border-color: var(--gold);
+    color: var(--gold);
+    background: var(--gold-dim);
+  }
+  .lc-arrow {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-dim);
+    white-space: nowrap;
+  }
+
+  /* ---------- Flow arrows ---------- */
+  .flow-arrow {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: var(--text-dim);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 4px 0;
+  }
+  .flow-arrow svg { width: 22px; height: 22px; fill: none; stroke: var(--border-bright); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ---------- Mermaid ---------- */
+  .mermaid-wrap {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 36px 24px 28px;
+    overflow: auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 420px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+    animation: fadeUp 0.5s ease-out both;
+  }
+  .mermaid-wrap--compact { min-height: 260px; }
+  .mermaid-wrap::-webkit-scrollbar { width: 6px; height: 6px; }
+  .mermaid-wrap::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  .mermaid-wrap .mermaid { zoom: 1.1; }
+  .mermaid-wrap { cursor: grab; }
+  .mermaid-wrap.is-panning { cursor: grabbing; user-select: none; }
+
+  .zoom-controls {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    display: flex;
+    gap: 2px;
+    z-index: 10;
+    background: var(--surface-elevated);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 3px;
+  }
+  .zoom-controls button {
+    width: 28px;
+    height: 28px;
+    border: none;
+    background: transparent;
+    color: var(--text-dim);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    cursor: pointer;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s, color 0.15s;
+  }
+  .zoom-controls button:hover { background: var(--border); color: var(--text); }
+
+  .mermaid .nodeLabel { color: var(--text) !important; }
+  .mermaid .edgeLabel { color: var(--text-dim) !important; background-color: var(--bg) !important; font-family: var(--font-mono) !important; font-size: 12px !important; }
+  .mermaid .edgeLabel rect { fill: var(--bg) !important; }
+  .mermaid .node rect, .mermaid .node circle, .mermaid .node polygon { stroke-width: 1.5px; }
+  .mermaid .nodeLabel { font-family: var(--font-body) !important; font-size: 15px !important; }
+  .mermaid .cluster-label span { font-family: var(--font-mono) !important; font-size: 11px !important; letter-spacing: 1px; text-transform: uppercase; }
+
+  /* ---------- Tables ---------- */
+  .table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    animation: fadeUp 0.45s ease-out both;
+  }
+  .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .data-table { width: 100%; border-collapse: collapse; font-size: 13.5px; line-height: 1.5; }
+  .data-table thead { position: sticky; top: 0; z-index: 2; }
+  .data-table th {
+    background: var(--surface-elevated);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-dim);
+    text-align: left;
+    padding: 12px 18px;
+    border-bottom: 2px solid var(--border-bright);
+    white-space: nowrap;
+  }
+  .data-table td {
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    color: var(--text);
+  }
+  .data-table .wide { min-width: 220px; }
+  .data-table tbody tr:nth-child(even) { background: var(--accent-dim); }
+  .data-table tbody tr { transition: background 0.15s; }
+  .data-table tbody tr:hover { background: var(--border); }
+  .data-table tbody tr:last-child td { border-bottom: none; }
+  .data-table code {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    background: var(--accent-dim);
+    color: var(--accent);
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+  .data-table small { display: block; color: var(--text-dim); font-size: 11.5px; margin-top: 2px; }
+  .data-table .num { text-align: right; font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
+
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+  .status--ctx-config { background: var(--ctx-config-dim); color: var(--ctx-config); }
+  .status--ctx-enquiry { background: var(--ctx-enquiry-dim); color: var(--ctx-enquiry); }
+  .status--ctx-showroom { background: var(--ctx-showroom-dim); color: var(--ctx-showroom); }
+  .status--ctx-shared { background: var(--ctx-shared-dim); color: var(--ctx-shared); }
+  .status--ctx-infra { background: var(--ctx-infra-dim); color: var(--ctx-infra); }
+
+  /* ---------- Code blocks ---------- */
+  .code-file {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--surface);
+    animation: fadeUp 0.45s ease-out both;
+  }
+  .code-file__header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    background: var(--surface-elevated);
+    border-bottom: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+  .code-file__header .lang {
+    margin-left: auto;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--gold);
+  }
+  .code-file__body {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    line-height: 1.65;
+    padding: 16px 18px;
+    margin: 0;
+    background: var(--surface);
+    white-space: pre-wrap;
+    word-break: break-word;
+    overflow-x: auto;
+    color: var(--text);
+  }
+  .code-file__body .kw { color: var(--ctx-enquiry); font-weight: 600; }
+  .code-file__body .ty { color: var(--ctx-config); }
+  .code-file__body .cm { color: var(--text-dim); font-style: italic; }
+  .code-file__body .st { color: var(--ctx-showroom); }
+
+  /* ---------- Directory tree ---------- */
+  .dir-tree-card {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--surface);
+  }
+  .dir-tree-card__header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 18px;
+    background: var(--surface-elevated);
+    border-bottom: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text-dim);
+  }
+  .dir-tree {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    line-height: 1.75;
+    padding: 18px 22px;
+    margin: 0;
+    overflow-x: auto;
+    white-space: pre;
+    color: var(--text);
+  }
+  .dir-tree .ann { color: var(--text-dim); font-size: 11px; font-style: italic; }
+  .dir-tree .hl-config { color: var(--ctx-config); font-weight: 600; }
+  .dir-tree .hl-enquiry { color: var(--ctx-enquiry); font-weight: 600; }
+  .dir-tree .hl-showroom { color: var(--ctx-showroom); font-weight: 600; }
+  .dir-tree .hl-shared { color: var(--ctx-shared); font-weight: 600; }
+  .dir-tree .hl-infra { color: var(--ctx-infra); font-weight: 600; }
+
+  /* ---------- Callout ---------- */
+  .callout {
+    padding: 16px 22px;
+    border-radius: 10px;
+    border-left: 4px solid var(--gold);
+    background: var(--gold-dim);
+    margin: 22px 0;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .callout__title {
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: var(--gold);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+  }
+  .callout code {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+
+  /* ---------- Animations ---------- */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .ve-card { animation-delay: calc(var(--i, 0) * 0.05s); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .hero { padding: 48px 0 24px; }
+    .sec { margin-top: 64px; }
+    .sec-head { flex-wrap: wrap; }
+    .sec-head__tag { margin-left: 0; }
+  }
 </style>
 </head>
 <body>
-
 <div class="wrap">
 
-  <nav class="toc" id="toc">
-    <div class="toc-title">Contents</div>
-    <a href="#s1">1 · Big picture</a>
-    <a href="#s2">2 · The seam</a>
-    <a href="#s3">3 · Building blocks</a>
-    <a href="#s4">4 · Configurator</a>
-    <a href="#s5">5 · Showroom</a>
-    <a href="#s6">6 · State machines</a>
-    <a href="#s7">7 · Where rules live</a>
-    <a href="#s8">8 · Domain events</a>
-    <a href="#s9">9 · Source map</a>
-  </nav>
+<nav class="toc" id="toc" aria-label="Contents">
+  <div class="toc-title">Contents</div>
+  <a href="#s1">1 · Overview &amp; journey</a>
+  <a href="#s2">2 · Bounded contexts</a>
+  <a href="#s3">3 · The seam — ports &amp; adapters</a>
+  <a href="#s4">4 · Shared building blocks</a>
+  <a href="#s5">5 · Configurator context</a>
+  <a href="#s6">6 · Enquiry context</a>
+  <a href="#s7">7 · Showroom context</a>
+  <a href="#s8">8 · State machines</a>
+  <a href="#s9">9 · Where business rules live</a>
+  <a href="#s10">10 · Domain event catalog</a>
+  <a href="#s11">11 · Source layout</a>
+</nav>
 
-  <div class="main">
+<div class="main">
 
-    <!-- ============ HERO ============ -->
-    <header class="hero">
-      <div class="hero__meta">
-        <span class="hero__tag">Domain model · DDD · TypeScript</span>
-        <span class="stamp">v1.0 — approved</span>
-      </div>
-      <h1>Vehicle Configurator &amp; Showroom</h1>
-      <p class="hero__sub">
-        two bounded contexts — <b>configurator</b> builds the car · <b class="shr">showroom</b> sells it ·
-        connected by one immutable snapshot contract
-      </p>
-      <p class="lead">
-        A dependency-free TypeScript domain: catalog definitions, option compatibility rules,
-        pricing, stock lifecycles, test-drive bookings, time-boxed reservations and purchase
-        orders. Every dependency (ids, clock, event publisher) is injected — no framework,
-        no persistence, no I/O. Business failures return <code>Result</code>; only programming
-        errors throw. 40 tests, pure <code>node:test</code>.
-      </p>
-
-      <div class="kpi-row">
-        <div class="kpi" style="--i:0; --kpi-accent: var(--blueprint)"><div class="kpi__value">2</div><div class="kpi__label">bounded contexts</div></div>
-        <div class="kpi" style="--i:1; --kpi-accent: var(--cfg)"><div class="kpi__value">6</div><div class="kpi__label">aggregate roots</div></div>
-        <div class="kpi" style="--i:2; --kpi-accent: var(--shr)"><div class="kpi__value">5</div><div class="kpi__label">lifecycle state machines</div></div>
-        <div class="kpi" style="--i:3; --kpi-accent: var(--shd)"><div class="kpi__value">13</div><div class="kpi__label">domain event types</div></div>
-        <div class="kpi" style="--i:4; --kpi-accent: var(--svc)"><div class="kpi__value">0</div><div class="kpi__label">dependencies</div></div>
-      </div>
-
-      <div class="principles">
-        <div class="principle"><b>Result over exceptions</b>Business outcomes like “already selected” or “illegal transition” are returned as typed <code>{ code, message, details }</code> errors. Throwing is reserved for programming bugs.</div>
-        <div class="principle"><b>Time is injected</b>Aggregates and services take <code>now: () =&gt; Date</code>, so reservation expiry and slot grids are fully deterministic under a <code>FakeClock</code> in tests.</div>
-        <div class="principle"><b>Events are drained</b>Aggregates record events in memory; services collect them via <code>drainEvents()</code> and hand them to an injectable <code>EventPublisher</code>. Nothing is thrown around.</div>
-      </div>
-    </header>
-
-    <!-- ============ 1 · BIG PICTURE ============ -->
-    <div class="sec-head" id="s1" style="--sec-accent: var(--blueprint)">
-      <span class="sec-head__num">01</span>
-      <div>
-        <h2>Big picture — the parts and how they connect</h2>
-        <p class="sec-head__sub">Three layers: application services orchestrate, aggregate roots enforce their own invariants, shared value objects sit underneath. The thick edge — <code>ConfigurationSnapshot</code> — is the only contract that crosses from configurator to showroom.</p>
-      </div>
-      <div class="sec-head__rule"></div>
+  <!-- ================= HERO ================= -->
+  <header class="hero">
+    <div class="hero__kicker">Domain-driven design · ports &amp; adapters</div>
+    <h1>Vehicle Configurator<br><em>&amp; Dealer Enquiry</em></h1>
+    <p class="hero__lede">
+      A dependency-free TypeScript domain model for a car configurator and dealership journey.
+      Three bounded contexts — <strong>configurator</strong>, <strong>enquiry</strong> and <strong>showroom</strong> —
+      share a kernel of building blocks and receive their data through <strong>repository ports</strong>
+      implemented by HTTP adapters. The journey ends at the <strong>enquiry</strong>: orders and fulfilment stay out of scope.
+    </p>
+    <div class="kpi-row">
+      <div class="kpi-card" style="--i:0"><div class="kpi-card__value">3</div><div class="kpi-card__label">Bounded contexts</div></div>
+      <div class="kpi-card" style="--i:1"><div class="kpi-card__value">2</div><div class="kpi-card__label">Repository ports</div></div>
+      <div class="kpi-card" style="--i:2"><div class="kpi-card__value">6</div><div class="kpi-card__label">Aggregates</div></div>
+      <div class="kpi-card" style="--i:3"><div class="kpi-card__value">17</div><div class="kpi-card__label">Domain events</div></div>
     </div>
+  </header>
+
+  <!-- ================= 1. JOURNEY ================= -->
+  <section class="sec" id="s1">
+    <div class="sec-head">
+      <span class="sec-head__num">01</span>
+      <h2>Overview &amp; the customer journey</h2>
+    </div>
+    <p class="lead">
+      The journey the domain models end-to-end: browse an API-served catalog, configure two vehicles,
+      review a cart, pick an independent dealer, and submit an enquiry with contact details. Every step is a
+      pure domain operation; data enters through injected ports.
+    </p>
 
     <div class="mermaid-wrap">
       <div class="zoom-controls">
@@ -938,763 +727,741 @@ footer {
         <button onclick="resetZoom(this)" title="Reset zoom">&#8634;</button>
         <button onclick="openDiagramFullscreen(this)" title="Open full size in new tab">&#x26F6;</button>
       </div>
-      <pre class="mermaid">
-        graph TD
-          CSVC["ConfiguratorService"]
-          SSVC["ShowroomService"]
-          PUB["EventPublisher"]
-
-          subgraph CFG["01 · configurator — build the car"]
-            DEF["VehicleDefinition<br/>immutable catalog"]
-            CON["Configuration<br/>aggregate root ★"]
-          end
-
-          subgraph SHR["02 · showroom — sell the car"]
-            SHOW["Showroom<br/>aggregate root ★"]
-            INV["InventoryItem"]
-            TD["TestDriveBooking"]
-            RES["Reservation"]
-            ORD["PurchaseOrder"]
-            CUST["Customer"]
-          end
-
-          subgraph SH["03 · shared — building blocks"]
-            ROOT["Entity · AggregateRoot · Result<br/>Money · VIN · TimeSlot · DomainError"]
-          end
-
-          DEF -->|"catalog"| CON
-          CSVC -->|"select · finalize"| CON
-          CON ==>|"ConfigurationSnapshot"| ORD
-          DEF -->|"catalog"| INV
-          SSVC -->|"book · reserve · order"| SHOW
-          SHOW -->|"owns"| INV
-          SHOW -->|"owns"| TD
-          SHOW -->|"owns"| RES
-          SHOW -->|"owns"| ORD
-          SSVC -.->|"registers"| CUST
-          CON -.->|"drains events"| CSVC
-          SHOW -.->|"drains events"| SSVC
-          CSVC -.->|"publish"| PUB
-          SSVC -.->|"publish"| PUB
-
-          classDef cfg fill:#f6e7dc,stroke:#c2541f,color:#5b2a10
-          classDef shr fill:#e2efec,stroke:#0e6f6b,color:#0b3836
-          classDef shd fill:#f6ecd2,stroke:#a86f0a,color:#4a3307
-          classDef svc fill:#e8ecf2,stroke:#4a5c74,color:#233041
-
-          class DEF,CON cfg
-          class CON,SHOW agg
-          class SHOW,INV,TD,RES,ORD,CUST shr
-          class ROOT shd
-          class CSVC,SSVC,PUB svc
-      </pre>
+<pre class="mermaid">
+graph TD
+  A["Browse catalog<br/>VehicleCatalogApiRepository"] --> B["Configure Aurora Sedan<br/>select · deselect · price"]
+  B --> C["Review price<br/>MSRP + delivery + options"]
+  C --> D["Finalize &amp; save to cart"]
+  D --> E["Back to showroom<br/>configure Aurora Trail"]
+  E --> F["Review cart<br/>2 vehicles &middot; USD 108,040"]
+  F --> G["Select dealer<br/>DealerApiRepository"]
+  G --> H["Enter personal details"]
+  H --> I["Submit enquiry<br/>dealer receives CartSubmission"]
+</pre>
     </div>
 
-    <div class="legend">
-      <div class="legend-item"><span class="legend-swatch" style="color:var(--cfg); background:var(--cfg-dim)"></span> configurator</div>
-      <div class="legend-item"><span class="legend-swatch" style="color:var(--shr); background:var(--shr-dim)"></span> showroom</div>
-      <div class="legend-item"><span class="legend-swatch" style="color:var(--shd); background:var(--shd-dim)"></span> shared blocks</div>
-      <div class="legend-item"><span class="legend-swatch" style="color:var(--svc); background:var(--svc-dim)"></span> application service</div>
-      <div class="legend-item"><span class="legend-swatch" style="color:var(--border-strong); background:transparent; border-style:dashed"></span> dashed = events</div>
-      <div class="legend-item"><span class="legend-swatch" style="color:var(--shd); background:var(--shd-dim); border-width:2px"></span> thick = the seam</div>
+    <div class="card-grid" style="margin-top:18px">
+      <div class="ve-card ve-card--accent-config" style="--i:0">
+        <div class="ve-card__label" style="color:var(--ctx-config)">Step 1–3 · configure</div>
+        <h3>Build &amp; price a vehicle</h3>
+        <p>The catalog arrives from the API as DTOs and is mapped into <code>VehicleDefinition</code>s. A <code>Configuration</code> is built by selecting options; pricing shows MSRP, the mandatory delivery charge and every option line.</p>
+      </div>
+      <div class="ve-card ve-card--accent-enquiry" style="--i:1">
+        <div class="ve-card__label" style="color:var(--ctx-enquiry)">Step 4–6 · cart &amp; dealer</div>
+        <h3>Cart, dealer, enquiry</h3>
+        <p>Two finalized configurations land in one <code>Cart</code>. The buyer reviews the total, selects an independent <code>Dealer</code> (read through a port) and submits — the <code>Enquiry</code> carries the full payload to the dealer.</p>
+      </div>
+      <div class="ve-card ve-card--accent-showroom" style="--i:2">
+        <div class="ve-card__label" style="color:var(--ctx-showroom)">Out of scope</div>
+        <h3>Orders &amp; fulfilment</h3>
+        <p>The manufacturer showroom still models test drives, reservations, stock and purchase orders — but the enquiry journey deliberately stops before any of that. The dealer finalises the enquiry elsewhere.</p>
+      </div>
     </div>
+  </section>
 
-    <!-- ============ 2 · THE SEAM ============ -->
-    <div class="sec-head" id="s2" style="--sec-accent: var(--shd)">
+  <!-- ================= 2. BOUNDED CONTEXTS ================= -->
+  <section class="sec" id="s2">
+    <div class="sec-head">
       <span class="sec-head__num">02</span>
-      <div>
-        <h2>The seam — how the two contexts talk</h2>
-        <p class="sec-head__sub">The configurator never hands its mutable aggregate to the showroom. <code>finalize()</code> produces an immutable <code>ConfigurationSnapshot</code>, and only that crosses the boundary. The showroom additionally re-uses the <code>VehicleDefinition</code> catalog object as-is.</p>
+      <h2>Bounded contexts</h2>
+    </div>
+    <p class="lead">
+      The domain is split by ownership, not by file location. The manufacturer owns the <em>configurator</em> and
+      <em>showroom</em>; the <em>enquiry</em> context is the buyer journey to an independent dealer. Contexts depend only on the
+      shared kernel and on repository ports — never on each other.
+    </p>
+
+    <div class="mermaid-wrap">
+      <div class="zoom-controls">
+        <button onclick="zoomDiagram(this, 1.2)" title="Zoom in">+</button>
+        <button onclick="zoomDiagram(this, 0.8)" title="Zoom out">&minus;</button>
+        <button onclick="resetZoom(this)" title="Reset zoom">&#8634;</button>
+        <button onclick="openDiagramFullscreen(this)" title="Open full size in new tab">&#x26F6;</button>
       </div>
-      <div class="sec-head__rule"></div>
+<pre class="mermaid">
+graph TD
+  demo["demo.ts<br/>composition root"]
+  subgraph ADAPTERS["infrastructure/api — adapters"]
+    hc["HttpApiClient"]
+    vcr["VehicleCatalogApiRepository"]
+    dr["DealerApiRepository"]
+  end
+  subgraph PORTS["domain &mdash; ports"]
+    vp["VehicleCatalogRepository"]
+    dp["DealerRepository"]
+  end
+  subgraph CONF["configurator — manufacturer"]
+    vehicle["VehicleDefinition"]
+    cfg["Configuration"]
+  end
+  subgraph ENQ["enquiry — buyer journey"]
+    cart["Cart"]
+    dlr["Dealer"]
+    enq["Enquiry"]
+  end
+  subgraph SHOW["showroom — manufacturer"]
+    show["Showroom"]
+  end
+  demo --> vcr
+  demo --> dr
+  vcr --> hc
+  dr --> hc
+  vcr -->|implements| vp
+  dr -->|implements| dp
+  vp --> cfg
+  dp --> dlr
+  cfg -->|"finalized snapshot"| cart
+  cart --> enq
+  enq -.->|out of scope| show
+  classDef port fill:#8a6d3b33,stroke:#8a6d3b,stroke-width:1.5px,stroke-dasharray:5 4
+  classDef adapter fill:#5d677022,stroke:#5d6770,stroke-width:1.5px
+  class vp,dp port
+  class hc,vcr,dr adapter
+</pre>
     </div>
 
-    <div class="bridge">
-      <div class="bridge__side">
-        <div class="blk blk--cfg" style="--blk-accent: var(--cfg); --i:0">
-          <div class="blk__label">produces</div>
-          <div class="blk__title">Configuration</div>
-          <div class="blk__path">src/domain/configurator/configuration.ts</div>
-          <ul class="node-list">
-            <li>Mutable while building: <b>select / deselect</b> options</li>
-            <li>Validity checked on demand: <b>report()</b> → violations</li>
-            <li>Price computed on demand: <b>priceBreakdown()</b></li>
-            <li><b>finalize()</b> freezes it — only when valid</li>
-            <li><b>toSnapshot()</b> → immutable, shareable record</li>
-          </ul>
-        </div>
+    <div class="card-grid" style="margin-top:18px">
+      <div class="ve-card ve-card--accent-config" style="--i:0">
+        <div class="ve-card__label" style="color:var(--ctx-config)">configurator</div>
+        <h3>Build the car</h3>
+        <ul class="node-list">
+          <li><code>VehicleDefinition</code> — catalog model, MSRP, delivery charge, option groups</li>
+          <li><code>Configuration</code> — aggregate; mutable until finalized</li>
+          <li><code>ConfiguratorService</code> — id / clock / publisher injection</li>
+          <li class="dim">Port: <code>VehicleCatalogRepository</code></li>
+        </ul>
       </div>
-
-      <div class="bridge__arrow">
-        <svg viewBox="0 0 30 20" fill="none"><path d="M2 10 H26 M21 3 L28 10 L21 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div class="ve-card ve-card--accent-enquiry" style="--i:1">
+        <div class="ve-card__label" style="color:var(--ctx-enquiry)">enquiry</div>
+        <h3>Hand off to a dealer</h3>
+        <ul class="node-list">
+          <li><code>Cart</code> — multiple finalized configurations</li>
+          <li><code>Dealer</code> — independent retail partner</li>
+          <li><code>Enquiry</code> — submitted payload, stops before orders</li>
+          <li><code>EnquiryService</code> — resolves dealers via port</li>
+          <li class="dim">Port: <code>DealerRepository</code></li>
+        </ul>
       </div>
-
-      <div class="contract">
-        <div class="contract__title">ConfigurationSnapshot — the contract</div>
-        <div class="contract__fields">
-          { configurationId: <span class="cm">string</span><br/>
-            vehicleSku: <span class="cm">string</span><br/>
-            optionCodes: <span class="cm">string[]</span><br/>
-            basePrice: <span class="cm">Money</span><br/>
-            optionsTotal: <span class="cm">Money</span><br/>
-            total: <span class="cm">Money</span> }
-        </div>
-        <div class="contract__guards">
-          <div class="guard"><b>GUARD 1</b> — PurchaseOrder constructor rejects any total that ≠ <code>snapshot.total</code> (<code>ORDER.PRICE_MISMATCH</code>)</div>
-          <div class="guard"><b>GUARD 2</b> — <code>placeOrder()</code> refuses unfinalized configurations (<code>ORDER.CONFIGURATION_NOT_FINALIZED</code>)</div>
-        </div>
+      <div class="ve-card ve-card--accent-showroom" style="--i:2">
+        <div class="ve-card__label" style="color:var(--ctx-showroom)">showroom</div>
+        <h3>Manufacturer-owned dealership</h3>
+        <ul class="node-list">
+          <li><code>Showroom</code> — aggregate owning stock &amp; bookings</li>
+          <li><code>InventoryItem</code> · <code>TestDriveBooking</code> · <code>Reservation</code> · <code>PurchaseOrder</code></li>
+          <li><code>ShowroomService</code> — slot grid, hold policy, stock rules</li>
+        </ul>
       </div>
-
-      <div class="bridge__arrow">
-        <svg viewBox="0 0 30 20" fill="none"><path d="M2 10 H26 M21 3 L28 10 L21 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </div>
-
-      <div class="bridge__side">
-        <div class="blk blk--shr" style="--blk-accent: var(--shr); --i:4">
-          <div class="blk__label">consumes</div>
-          <div class="blk__title">PurchaseOrder</div>
-          <div class="blk__path">src/domain/showroom/purchase-order.ts</div>
-          <ul class="node-list">
-            <li>Stores the snapshot <b>permanently</b> — the order is immune to later config changes</li>
-            <li>No <code>inventoryId</code> → <b>factory order</b> (build-to-order)</li>
-            <li>With <code>inventoryId</code> → <b>lot sale</b>: vehicle flips to sold in the same call</li>
-            <li>Lifecycle: confirmed → paid → delivered</li>
-          </ul>
-        </div>
+      <div class="ve-card ve-card--accent-shared" style="--i:3">
+        <div class="ve-card__label" style="color:var(--ctx-shared)">shared kernel</div>
+        <h3>Cross-context building blocks</h3>
+        <ul class="node-list">
+          <li><code>Money</code> · <code>VIN</code> · <code>TimeSlot</code></li>
+          <li><code>Result</code> · <code>DomainError</code></li>
+          <li><code>Customer</code> — identity shared by showroom &amp; enquiry</li>
+          <li><code>Entity</code> / <code>AggregateRoot</code> + event recording</li>
+        </ul>
       </div>
     </div>
+  </section>
 
-    <div class="seam-note">
-      <div class="blk blk--cfg" style="--blk-accent: var(--cfg); --i:5">
-        <div class="blk__label">also crosses — shared object</div>
-        <div class="blk__title">VehicleDefinition</div>
-        <div class="blk__path">src/domain/configurator/vehicle.ts</div>
-        <p>The immutable catalog object is referenced by both sides: <b>Configuration</b> selects from it, <b>InventoryItem</b> describes what sits on the lot with it. Its constructor is the single gate that keeps broken catalogs out of the whole system.</p>
-      </div>
-      <div class="blk blk--svc" style="--blk-accent: var(--svc); --i:6">
-        <div class="blk__label">the orchestrator that touches both</div>
-        <div class="blk__title">ShowroomService.placeOrder()</div>
-        <div class="blk__path">src/domain/showroom/showroom-service.ts</div>
-        <p>One call that spans both contexts: <b>①</b> require customer registered → <b>②</b> require <code>configuration.isFinalized</code> → <b>③</b> (optional) transition stock vehicle to sold → <b>④</b> snapshot the config → <b>⑤</b> construct order with total check → <b>⑥</b> publish drained events.</p>
-      </div>
-    </div>
-
-    <!-- ============ 3 · BUILDING BLOCKS ============ -->
-    <div class="sec-head" id="s3" style="--sec-accent: var(--shd)">
+  <!-- ================= 3. PORTS & ADAPTERS ================= -->
+  <section class="sec" id="s3">
+    <div class="sec-head">
       <span class="sec-head__num">03</span>
-      <div>
-        <h2>Shared building blocks</h2>
-        <p class="sec-head__sub">The spine underneath both contexts — <code>src/domain/shared</code>. These carry no business rules of their own; they make the rules above expressible and safe.</p>
+      <h2>The seam — ports &amp; adapters</h2>
+    </div>
+    <p class="lead">
+      The domain never fetches its own data and contains no seed data. Data sources are declared as
+      <strong>ports</strong> (repository interfaces speaking only in domain types) inside <code>src/domain</code>;
+      <code>src/infrastructure/api</code> provides the <strong>adapters</strong> that fetch DTOs over HTTP and map them into
+      domain objects. Swapping the data source never touches the domain.
+    </p>
+
+    <div class="mermaid-wrap mermaid-wrap--compact">
+      <div class="zoom-controls">
+        <button onclick="zoomDiagram(this, 1.2)" title="Zoom in">+</button>
+        <button onclick="zoomDiagram(this, 0.8)" title="Zoom out">&minus;</button>
+        <button onclick="resetZoom(this)" title="Reset zoom">&#8634;</button>
+        <button onclick="openDiagramFullscreen(this)" title="Open full size in new tab">&#x26F6;</button>
       </div>
-      <div class="sec-head__rule"></div>
+<pre class="mermaid">
+graph TD
+  demo["demo.ts<br/>composition root"]
+  subgraph UPSTREAM["upstream HTTP APIs"]
+    capi["Catalog API<br/>GET /vehicles"]
+    dapi["Dealer API<br/>GET /dealers"]
+  end
+  subgraph INFRA["infrastructure/api — adapters"]
+    hc["HttpApiClient"]
+    vcr["VehicleCatalogApiRepository"]
+    dr["DealerApiRepository"]
+    mappers["mappers.ts<br/>DTO → domain"]
+  end
+  subgraph PORTS2["domain ports"]
+    vp["VehicleCatalogRepository"]
+    dp["DealerRepository"]
+  end
+  subgraph APP["application"]
+    es["EnquiryService"]
+  end
+  demo --> vcr
+  demo --> dr
+  demo --> es
+  capi -->|"JSON"| hc
+  dapi -->|"JSON"| hc
+  vcr --> hc
+  dr --> hc
+  vcr --> mappers
+  dr --> mappers
+  vcr -->|implements| vp
+  dr -->|implements| dp
+  es -->|"reads dealers via"| dp
+  classDef port fill:#8a6d3b33,stroke:#8a6d3b,stroke-width:1.5px,stroke-dasharray:5 4
+  classDef adapter fill:#5d677022,stroke:#5d6770,stroke-width:1.5px
+  class vp,dp port
+  class hc,vcr,dr,mappers adapter
+</pre>
     </div>
 
-    <div class="grid-3">
-      <div class="blk blk--shd" style="--blk-accent: var(--shd); --i:0">
-        <div class="blk__label">value object</div>
-        <div class="blk__title">Money</div>
-        <div class="blk__path">shared/money.ts</div>
-        <ul class="node-list">
-          <li>Integer cents — floating point can never corrupt pricing</li>
-          <li>Currencies: USD · EUR · GBP · JPY</li>
-          <li>Cross-currency ops <b>throw</b> — that is a bug, not a business outcome</li>
-        </ul>
+    <div class="card-grid card-grid--2" style="margin-top:18px">
+      <div class="ve-card ve-card--accent-config" style="--i:0">
+        <div class="ve-card__label" style="color:var(--ctx-config)">the port — domain declares</div>
+<pre class="code-file__body"><code><span class="kw">export interface</span> <span class="ty">DealerRepository</span> {
+  <span class="ty">findAll</span>(): Promise&lt;<span class="ty">readonly</span> Dealer[]&gt;;
+  <span class="ty">findById</span>(id: string): Promise&lt;Dealer | undefined&gt;;
+}</code></pre>
+        <p style="margin-top:12px">An interface inside <code>src/domain</code>, expressed purely in domain types. No <code>fetch</code>, no DTOs, no seed data.</p>
       </div>
-      <div class="blk blk--shd" style="--blk-accent: var(--shd); --i:1">
-        <div class="blk__label">value object</div>
-        <div class="blk__title">VIN</div>
-        <div class="blk__path">shared/vin.ts</div>
-        <ul class="node-list">
-          <li>17 chars, charset excludes I/O/Q</li>
-          <li>FMVSS-115 position-9 <b>check digit</b> validated</li>
-          <li>Untrusted input → <code>VIN.create()</code> returns a Result</li>
-        </ul>
+      <div class="ve-card ve-card--accent-enquiry" style="--i:1">
+        <div class="ve-card__label" style="color:var(--ctx-enquiry)">dependency inversion — the service</div>
+<pre class="code-file__body"><code><span class="kw">export class</span> <span class="ty">EnquiryService</span> {
+  <span class="kw">constructor</span>(<span class="kw">private readonly</span> deps: {
+    <span class="ty">dealers</span>: <span class="ty">DealerRepository</span>;  <span class="cm">// port, injected</span>
+    <span class="cm">// idFactory · now · publisher</span>
+  }) {}
+
+  <span class="kw">async</span> <span class="ty">submit</span>(cart, dealerId, customer) {
+    <span class="kw">const</span> dealer = <span class="kw">await</span> <span class="kw">this</span>.deps.dealers.findById(dealerId);
+    <span class="kw">if</span> (!dealer) <span class="kw">return</span> fail(<span class="kw">new</span> <span class="ty">DomainError</span>(<span class="st">'DEALER.NOT_FOUND'</span>, <span class="st">'&hellip;'</span>));
+    <span class="cm">// &hellip; cart.submit(customer) &rarr; Enquiry</span>
+  }
+}</code></pre>
+        <p style="margin-top:12px"><code>EnquiryService</code> depends on the port, never on a concrete adapter — the source can be an HTTP API, a database or in-memory fixtures.</p>
       </div>
-      <div class="blk blk--shd" style="--blk-accent: var(--shd); --i:2">
-        <div class="blk__label">value object</div>
-        <div class="blk__title">TimeSlot</div>
-        <div class="blk__path">shared/time-slot.ts</div>
-        <ul class="node-list">
-          <li>Half-open <code>[start, end)</code> appointment interval</li>
-          <li><code>overlaps()</code> / <code>contains()</code> power booking conflicts</li>
-          <li>Helpers: <code>parseTimeOfDay</code> · <code>isoWeekday</code> · <code>startOfLocalDay</code></li>
-        </ul>
+      <div class="ve-card ve-card--accent-infra" style="--i:2">
+        <div class="ve-card__label" style="color:var(--ctx-infra)">the adapter — infrastructure implements</div>
+<pre class="code-file__body"><code><span class="kw">export class</span> <span class="ty">DealerApiRepository</span> <span class="kw">implements</span> <span class="ty">DealerRepository</span> {
+  <span class="kw">constructor</span>(<span class="kw">private readonly</span> api: <span class="ty">ApiClient</span>) {}
+
+  <span class="kw">async</span> <span class="ty">findById</span>(id: string) {
+    <span class="kw">try</span> {
+      <span class="kw">const</span> dto = <span class="kw">await</span> <span class="kw">this</span>.api.get(<span class="st">`/dealers/${encodeURIComponent(id)}`</span>);
+      <span class="kw">return</span> toDealer(parseDealer(dto));
+    } <span class="kw">catch</span> (error) {
+      <span class="kw">if</span> (isNotFound(error)) <span class="kw">return</span> undefined;  <span class="cm">// 404 &rarr; absent</span>
+      <span class="kw">throw</span> error;
+    }
+  }
+}</code></pre>
+        <p style="margin-top:12px">DTOs carry prices as integer cents + currency; <code>mappers.ts</code> converts them into domain objects and the domain constructors re-validate every invariant.</p>
       </div>
-      <div class="blk blk--shd" style="--blk-accent: var(--shd); --i:3">
-        <div class="blk__label">error model</div>
-        <div class="blk__title">Result / DomainError</div>
-        <div class="blk__path">shared/result.ts · errors.ts</div>
-        <ul class="node-list">
-          <li><code>ok(value) | fail(error)</code> — failures are <b>returned</b>, never thrown</li>
-          <li><code>DomainError</code> is serializable: <code>{ code, message, details }</code></li>
-          <li>Stable codes: <code>CONFIGURATION.ALREADY_SELECTED</code>, <code>INVENTORY.ILLEGAL_TRANSITION</code>…</li>
-        </ul>
-      </div>
-      <div class="blk blk--shd" style="--blk-accent: var(--shd); --i:4">
-        <div class="blk__label">tactical ddd</div>
-        <div class="blk__title">Entity / AggregateRoot</div>
-        <div class="blk__path">shared/entity.ts</div>
-        <ul class="node-list">
-          <li>Identity equality — not structural</li>
-          <li>Aggregate roots <b>record domain events</b> in memory</li>
-          <li><code>drainEvents()</code> hands them to the application layer</li>
-        </ul>
-      </div>
-      <div class="blk blk--shd" style="--blk-accent: var(--shd); --i:5">
-        <div class="blk__label">port</div>
-        <div class="blk__title">EventPublisher</div>
-        <div class="blk__path">shared/entity.ts</div>
-        <ul class="node-list">
-          <li>Pure boundary — the domain never ships events itself</li>
-          <li>Default <code>noopPublisher</code> keeps the domain framework-free</li>
-          <li>Swap for an outbox / bus adapter in a real app</li>
-        </ul>
+      <div class="ve-card ve-card--accent-infra" style="--i:3">
+        <div class="ve-card__label" style="color:var(--ctx-infra)">composition root — demo.ts</div>
+<pre class="code-file__body"><code><span class="cm">// demo: in-memory API stub through the same ports</span>
+<span class="kw">const</span> api = buildDemoApi();
+<span class="kw">const</span> catalog = <span class="kw">new</span> <span class="ty">VehicleCatalogApiRepository</span>(api);
+<span class="kw">const</span> dealers = <span class="kw">new</span> <span class="ty">DealerApiRepository</span>(api);
+
+<span class="cm">// production: point the ports at real HTTP</span>
+<span class="cm">// const api = new HttpApiClient({</span>
+<span class="cm">//   baseUrl: 'https://catalog.api.aurora.example',</span>
+<span class="cm">//   fetch: globalThis.fetch,</span>
+<span class="cm">// });</span></code></pre>
+        <p style="margin-top:12px">The demo wires an in-memory <code>ApiClient</code>; production swaps in <code>HttpApiClient</code>. Nothing in the domain changes.</p>
       </div>
     </div>
 
-    <!-- ============ 4 · CONFIGURATOR ============ -->
-    <div class="sec-head" id="s4" style="--sec-accent: var(--cfg)">
+    <div class="callout">
+      <div class="callout__title">Why ports &amp; adapters?</div>
+      The domain stays agnostic: no <code>fetch</code>, no DTOs, no seed data inside <code>src/domain</code>.
+      Aggregates remain the consistency boundary, repositories load them whole, and infrastructure depends on the
+      domain — never the other way around.
+    </div>
+  </section>
+
+  <!-- ================= 4. SHARED ================= -->
+  <section class="sec" id="s4">
+    <div class="sec-head">
       <span class="sec-head__num">04</span>
-      <div>
-        <h2>Configurator context — build the car</h2>
-        <p class="sec-head__sub">One aggregate (<code>Configuration</code>) over an immutable catalog (<code>VehicleDefinition</code>). The catalog validates its own structure at the boundary; the aggregate enforces selection rules and pricing; the service is a thin orchestration shell.</p>
-      </div>
-      <div class="sec-head__rule"></div>
+      <h2>Shared building blocks</h2>
+      <span class="sec-head__tag tag-shared">shared kernel</span>
     </div>
-
-    <div class="grid-2">
-      <div class="blk blk--cfg" style="--blk-accent: var(--cfg); --i:0">
-        <div class="blk__label">catalog · immutable</div>
-        <div class="blk__title">VehicleDefinition</div>
-        <div class="blk__path">configurator/vehicle.ts</div>
-        <p>SKU, make/model/trim/year, <code>basePrice</code>, option groups, options and constraints. Constructor <b>rejects structurally broken catalogs</b>:</p>
-        <ul class="node-list">
-          <li>duplicate group or option codes</li>
-          <li>options referencing unknown groups</li>
-          <li><code>maxSelections</code> &gt; group size</li>
-          <li>constraints pointing at missing options</li>
-        </ul>
-        <p style="margin-top:10px">Lookups: <code>groupByCode()</code> · <code>optionByCode()</code> · <code>optionsOfGroup()</code></p>
+    <p class="lead">Value objects and primitives every context relies on. Business failures return <code>Result</code>; only programming errors throw.</p>
+    <div class="card-grid">
+      <div class="ve-card ve-card--accent-shared" style="--i:0">
+        <div class="ve-card__label" style="color:var(--ctx-shared)">Money</div>
+        <p>Immutable amount stored as integer cents. Currencies <code>USD · EUR · GBP · JPY</code>; combining different currencies throws.</p>
       </div>
-
-      <div class="blk blk--cfg" style="--blk-accent: var(--cfg); --i:1">
-        <div class="blk__label">catalog · children</div>
-        <div class="blk__title">OptionGroup &amp; Option</div>
-        <div class="blk__path">configurator/vehicle.ts</div>
-        <p>Groups carry <b>cardinality</b> rules that shape the UI:</p>
-        <ul class="node-list">
-          <li><code>min 1 · max 1</code> — exactly one required (radio)</li>
-          <li><code>min 0 · max 2</code> — up to two optional picks</li>
-        </ul>
-        <p style="margin-top:10px">Options are bound to a group with a price; constructor validates code pattern, non-empty name, non-negative price.</p>
+      <div class="ve-card ve-card--accent-shared" style="--i:1">
+        <div class="ve-card__label" style="color:var(--ctx-shared)">VIN</div>
+        <p>17-character VIN with FMVSS-115 check-digit validation; <code>create()</code> returns a <code>Result</code>.</p>
       </div>
-
-      <div class="blk blk--cfg" style="--blk-accent: var(--cfg); --i:2">
-        <div class="blk__label">rules engine</div>
-        <div class="blk__title">Constraints — requires / excludes</div>
-        <div class="blk__path">configurator/constraints.ts</div>
-        <p>Directional rules that fire only when the <code>when</code> option is selected. Evaluated into <code>ConstraintViolation[]</code> with stable codes.</p>
-        <pre class="code-block code-block--recessed">{
-  kind: 'requires',
-  when: 'PKG_TOW',
-  requires: ['ACC_TOW_HITCH'],
-  message: 'The tow package requires the tow hitch'
-}
-{
-  kind: 'excludes',
-  when: 'PKG_SPORT',
-  excludes: ['PKG_COMFORT'],
-  message: 'Sport and comfort cannot be combined'
-}</pre>
+      <div class="ve-card ve-card--accent-shared" style="--i:2">
+        <div class="ve-card__label" style="color:var(--ctx-shared)">TimeSlot</div>
+        <p>Half-open <code>[start, end)</code> interval with <code>overlaps</code>, <code>contains</code> and <code>equals</code>.</p>
       </div>
-
-      <div class="blk blk--cfg" style="--blk-accent: var(--cfg); --i:3">
-        <div class="blk__label">pricing · pure function</div>
-        <div class="blk__title">calculatePrice()</div>
-        <div class="blk__path">configurator/price-calculator.ts</div>
-        <p style="font-family: var(--font-mono); font-size: 12.5px; background: var(--surface2); border-radius: 5px; padding: 10px 12px; color: var(--text);">
-          total = basePrice + Σ selected option prices
-        </p>
-        <p>Returns a <code>PriceBreakdown</code> — base, per-option lines, options total, grand total. No discounts or taxes: those are policy, deliberately outside the core model.</p>
+      <div class="ve-card ve-card--accent-shared" style="--i:3">
+        <div class="ve-card__label" style="color:var(--ctx-shared)">Result&lt;T&gt;</div>
+        <p><code>ok(value) | fail(error)</code> discriminated union. <code>unwrap()</code> throws only if a business failure is ignored.</p>
       </div>
-
-      <div class="blk blk--cfg" style="--blk-accent: var(--cfg); --i:4">
-        <div class="blk__label">aggregate root ★</div>
-        <div class="blk__title">Configuration</div>
-        <div class="blk__path">configurator/configuration.ts</div>
-        <ul class="node-list">
-          <li>Holds the selection for <b>one</b> vehicle</li>
-          <li><code>select / deselect</code> → Result; finalized config rejects both</li>
-          <li><code>constraintViolations()</code> · <code>isValid()</code> · <code>totalPrice()</code></li>
-          <li><code>finalize()</code> — only valid configs freeze; emits <code>configuration.finalized</code> with the snapshot</li>
-          <li>Events: <code>option-selected</code> · <code>option-deselected</code> · <code>finalized</code></li>
-        </ul>
+      <div class="ve-card ve-card--accent-shared" style="--i:4">
+        <div class="ve-card__label" style="color:var(--ctx-shared)">DomainError</div>
+        <p><code>{ code, message, details }</code> — stable machine-readable codes; <code>toString()</code> includes structured details (e.g. constraint violations).</p>
       </div>
-
-      <div class="blk blk--svc" style="--blk-accent: var(--svc); --i:5">
-        <div class="blk__label">application service</div>
-        <div class="blk__title">ConfiguratorService</div>
-        <div class="blk__path">configurator/configurator-service.ts</div>
-        <ul class="node-list">
-          <li>Deps injected: <code>idFactory</code> · <code>now</code> · <code>publisher</code></li>
-          <li><code>createConfiguration</code> · <code>selectOption</code> · <code>deselectOption</code> · <code>report</code> · <code>finalize</code></li>
-          <li>Delegates state changes to the aggregate, then <b>drains and publishes</b> recorded events</li>
-          <li>No business logic of its own — pure orchestration</li>
-        </ul>
+      <div class="ve-card ve-card--accent-shared" style="--i:5">
+        <div class="ve-card__label" style="color:var(--ctx-shared)">Customer</div>
+        <p>Cross-context identity: <code>name</code>, validated <code>email</code>, optional <code>phone</code>. Registered by the showroom, carried into the enquiry.</p>
+      </div>
+      <div class="ve-card ve-card--accent-shared" style="--i:6">
+        <div class="ve-card__label" style="color:var(--ctx-shared)">Entity / AggregateRoot</div>
+        <p>Identity-based equality and in-memory domain-event recording via <code>record()</code> / <code>drainEvents()</code>.</p>
+      </div>
+      <div class="ve-card ve-card--accent-shared" style="--i:7">
+        <div class="ve-card__label" style="color:var(--ctx-shared)">EventPublisher</div>
+        <p>Pure boundary through which drained events leave the domain — an outbox, bus or log adapter in a real app.</p>
       </div>
     </div>
+  </section>
 
-    <!-- ============ 5 · SHOWROOM ============ -->
-    <div class="sec-head" id="s5" style="--sec-accent: var(--shr)">
+  <!-- ================= 5. CONFIGURATOR ================= -->
+  <section class="sec" id="s5">
+    <div class="sec-head">
       <span class="sec-head__num">05</span>
-      <div>
-        <h2>Showroom context — sell the car</h2>
-        <p class="sec-head__sub">The <code>Showroom</code> aggregate owns four collections: inventory, test drives, reservations and orders. Cross-aggregate rules (slot policy, expiry, stock allocation) deliberately live in <code>ShowroomService</code>, not on the aggregates.</p>
+      <h2>Configurator context</h2>
+      <span class="sec-head__tag tag-config">manufacturer</span>
+    </div>
+    <p class="lead">Build a vehicle from the catalog, enforce compatibility rules, show MSRP + delivery + options, then freeze the result into an immutable snapshot.</p>
+
+    <div class="card-grid">
+      <div class="ve-card ve-card--accent-config" style="--i:0">
+        <div class="ve-card__label" style="color:var(--ctx-config)">VehicleDefinition</div>
+        <p>Immutable catalog model: <code>sku</code>, make/model/trim, model year, <code>basePrice</code> (MSRP), <code>deliveryCharge</code>, option groups, options and constraints. The constructor rejects broken definitions.</p>
       </div>
-      <div class="sec-head__rule"></div>
+      <div class="ve-card ve-card--accent-config" style="--i:1">
+        <div class="ve-card__label" style="color:var(--ctx-config)">OptionGroup / Option</div>
+        <p>Groups declare cardinality — e.g. exterior colour is exactly one, packages are zero-to-two. Options are bound to a group and carry a price.</p>
+      </div>
+      <div class="ve-card ve-card--accent-config" style="--i:2">
+        <div class="ve-card__label" style="color:var(--ctx-config)">Constraints</div>
+        <p>Directional rules: <code>requires</code> (tow package &rArr; tow hitch) and <code>excludes</code> (sport ⇎ comfort), evaluated into <code>ConstraintViolation[]</code>.</p>
+      </div>
+      <div class="ve-card ve-card--accent-config" style="--i:3">
+        <div class="ve-card__label" style="color:var(--ctx-config)">Configuration</div>
+        <p>Aggregate root. Mutable while being built, freezes on <code>finalize()</code> (only valid builds). <code>toSnapshot()</code> yields an immutable <code>ConfigurationSnapshot</code>.</p>
+      </div>
+      <div class="ve-card ve-card--accent-config" style="--i:4">
+        <div class="ve-card__label" style="color:var(--ctx-config)">ConfiguratorService</div>
+        <p>Orchestration: id/clock/publisher injection, selection validation, validation reports, pricing breakdowns, event publishing.</p>
+      </div>
+      <div class="ve-card ve-card--accent-config" style="--i:5">
+        <div class="ve-card__label" style="color:var(--ctx-config)">PriceBreakdown</div>
+        <p><code>basePrice + deliveryCharge + optionsTotal = total</code>. Pure function — discounts and taxes are policy, not core.</p>
+      </div>
     </div>
 
-    <div class="grid-2">
-      <div class="blk blk--shr" style="--blk-accent: var(--shr); --i:0">
-        <div class="blk__label">aggregate root ★</div>
-        <div class="blk__title">Showroom</div>
-        <div class="blk__path">showroom/inventory.ts</div>
-        <ul class="node-list">
-          <li>Owns <b>InventoryItem · TestDriveBooking · Reservation · PurchaseOrder</b> collections</li>
-          <li><code>addVehicle</code> rejects duplicate ids <b>and duplicate VINs</b></li>
-          <li><code>removeVehicle</code> refuses to remove sold cars</li>
-          <li>Queries: by id, by VIN, available, by SKU; active reservations; orders per customer</li>
-          <li>Records <code>inventory.added/removed</code>, <code>test-drive.booked</code>, <code>reservation.created</code>, <code>order.placed</code></li>
-        </ul>
+    <div class="card-grid card-grid--2" style="margin-top:18px">
+      <div class="ve-card ve-card--accent-config" style="--i:0">
+        <div class="ve-card__label" style="color:var(--ctx-config)">live example — Aurora Sedan</div>
+        <table class="data-table" style="border:none;background:transparent">
+          <tbody>
+            <tr><td>MSRP (base)</td><td class="num">USD 45,000.00</td></tr>
+            <tr><td>Delivery charge</td><td class="num">USD 1,395.00</td></tr>
+            <tr><td>Red paint</td><td class="num">USD 1,500.00</td></tr>
+            <tr><td>20″ sport wheels</td><td class="num">USD 2,500.00</td></tr>
+            <tr><td>White interior</td><td class="num">USD 1,000.00</td></tr>
+            <tr><td><strong>Total</strong></td><td class="num"><strong>USD 51,395.00</strong></td></tr>
+          </tbody>
+        </table>
+        <p style="margin-top:8px">The customer changed their mind about the paint mid-build — the domain supports <code>deselect</code> until <code>finalize()</code> freezes the build.</p>
       </div>
-
-      <div class="blk blk--shr" style="--blk-accent: var(--shr); --i:1">
-        <div class="blk__label">state machine</div>
-        <div class="blk__title">InventoryItem</div>
-        <div class="blk__path">showroom/inventory.ts</div>
-        <ul class="node-list">
-          <li>One physical vehicle: <code>VIN</code> + <code>VehicleDefinition</code> + odometer + asking price</li>
-          <li>Lifecycle enforced through <code>transitionTo()</code> — no bypass possible</li>
-          <li>A <b>new</b> car must have 0 miles on the odometer</li>
-          <li>Emits <code>inventory.status-changed</code> with from/to</li>
-        </ul>
-      </div>
-
-      <div class="blk blk--shr" style="--blk-accent: var(--shr); --i:2">
-        <div class="blk__label">state machine</div>
-        <div class="blk__title">TestDriveBooking</div>
-        <div class="blk__path">showroom/test-drive.ts</div>
-        <ul class="node-list">
-          <li>Binds <b>one customer</b> to <b>one inventory vehicle</b> at a <code>TimeSlot</code></li>
-          <li><code>requested → confirmed → completed</code>; cancellable from requested/confirmed</li>
-          <li>Bookability (availability, slot grid, overlap) checked upstream in the service</li>
-        </ul>
-      </div>
-
-      <div class="blk blk--shr" style="--blk-accent: var(--shr); --i:3">
-        <div class="blk__label">state machine · clock-driven</div>
-        <div class="blk__title">Reservation</div>
-        <div class="blk__path">showroom/reservation.ts</div>
-        <ul class="node-list">
-          <li>Time-boxed hold: <code>createdAt</code> → <code>expiresAt</code> (constructor rejects inverted windows)</li>
-          <li><code>active → fulfilled / expired / cancelled</code></li>
-          <li><code>expireIfPast(at)</code> evaluated against the <b>injected clock</b></li>
-          <li>Fulfilling sells the car; expiring/cancelling releases it back to available</li>
-        </ul>
-      </div>
-
-      <div class="blk blk--shr" style="--blk-accent: var(--shr); --i:4">
-        <div class="blk__label">state machine · consumes the seam</div>
-        <div class="blk__title">PurchaseOrder</div>
-        <div class="blk__path">showroom/purchase-order.ts</div>
-        <ul class="node-list">
-          <li>Customer + <code>ConfigurationSnapshot</code> + optional <code>inventoryId</code></li>
-          <li>Constructor invariant: <code>total</code> must equal <code>snapshot.total</code></li>
-          <li><code>confirmed → paid → delivered</code>; cancellable from confirmed/paid</li>
-        </ul>
-      </div>
-
-      <div class="blk blk--shr" style="--blk-accent: var(--shr); --i:5">
-        <div class="blk__label">entity · plain</div>
-        <div class="blk__title">Customer</div>
-        <div class="blk__path">showroom/customer.ts</div>
-        <ul class="node-list">
-          <li>name + validated email (+ optional phone)</li>
-          <li>No aggregate — registry lives in <code>ShowroomService</code> (swap for a repository)</li>
-          <li>Registration dedupes by normalized email; emits <code>customer.registered</code></li>
-          <li>Bookings/orders reference customers by id</li>
-        </ul>
-      </div>
-
-      <div class="blk blk--svc" style="--blk-accent: var(--svc); --i:6">
-        <div class="blk__label">application service · policies + cross-aggregate rules</div>
-        <div class="blk__title">ShowroomService</div>
-        <div class="blk__path">showroom/showroom-service.ts</div>
-        <p style="margin-bottom:8px"><b>Default policy</b> (injectable):</p>
-        <div>
-          <span class="tag tag--shr">30 min slots</span>
-          <span class="tag tag--shr">15 min gap</span>
-          <span class="tag tag--shr">09:00–18:00</span>
-          <span class="tag tag--shr">Mon–Fri</span>
-          <span class="tag tag--shr">72 h hold</span>
+      <div class="ve-card ve-card--accent-config" style="--i:1">
+        <div class="ve-card__label" style="color:var(--ctx-config)">configuration lifecycle</div>
+        <div class="lifecycle">
+          <span class="lc-state">mutable</span>
+          <span class="lc-arrow">select / deselect</span>
+          <span class="lc-state">mutable</span>
+          <span class="lc-arrow">finalize</span>
+          <span class="lc-state lc-state--terminal">finalized</span>
         </div>
-        <ul class="node-list" style="margin-top:8px">
-          <li><code>generateSlots()</code> builds the aligned slot grid for a date</li>
-          <li><code>bookTestDrive()</code> — 7 checks: customer, availability, future, open day, duration, grid alignment, overlap</li>
-          <li><code>reserve()</code> — availability + hold window, then item → reserved</li>
-          <li><code>confirmReservation()</code> — expiry check, then item → sold + reservation → fulfilled</li>
-          <li><code>releaseExpiredReservations()</code> — clock sweep, restores vehicles</li>
-          <li><code>placeOrder()</code> — the cross-context call (see §02)</li>
+        <ul class="node-list">
+          <li><code>CONFIGURATION.INVALID</code> — cannot finalize with violations</li>
+          <li><code>CONFIGURATION.FINALIZED</code> — no further changes</li>
+          <li class="dim">Events: option-selected · option-deselected · finalized</li>
         </ul>
       </div>
     </div>
+  </section>
 
-    <!-- ============ 6 · STATE MACHINES ============ -->
-    <div class="sec-head" id="s6" style="--sec-accent: var(--blueprint)">
+  <!-- ================= 6. ENQUIRY ================= -->
+  <section class="sec" id="s6">
+    <div class="sec-head">
       <span class="sec-head__num">06</span>
-      <div>
-        <h2>All five lifecycle state machines</h2>
-        <p class="sec-head__sub">Every transition goes through a guarded <code>transitionTo()</code>; anything else returns <code>INVENTORY.ILLEGAL_TRANSITION</code>-style errors. <span style="font-family:var(--font-mono); font-size:11px">T</span> = terminal state.</p>
-      </div>
-      <div class="sec-head__rule"></div>
+      <h2>Enquiry context</h2>
+      <span class="sec-head__tag tag-enquiry">independent dealer</span>
     </div>
+    <p class="lead">The buyer journey from cart to dealer hand-off. A separate bounded context from the manufacturer showroom — the dealer is only responsible for finalising the enquiry, never for configuring or stocking.</p>
 
-    <div class="sm-grid">
-      <div class="sm" style="--sm-accent: var(--cfg); --sm-dim: var(--cfg-dim); --sm-fg: var(--cfg-strong); --i:0">
-        <div class="sm__title">Configuration</div>
-        <div class="sm__file">configurator/configuration.ts</div>
-        <div class="sm__flow">
-          <span class="sm-node">building</span>
-          <span class="sm-edge"><span class="sm-edge__labels"><span>finalize — only if valid</span></span></span>
-          <span class="sm-node sm-node--terminal">finalized</span>
-        </div>
-        <div class="sm__note">Freeze is permanent: <code>select()</code>/<code>deselect()</code> fail with <code>CONFIGURATION.FINALIZED</code>. The finalized event carries the snapshot that crosses to the showroom.</div>
-      </div>
-
-      <div class="sm" style="--sm-accent: var(--shr); --sm-dim: var(--shr-dim); --sm-fg: var(--shr-strong); --i:1">
-        <div class="sm__title">TestDriveBooking</div>
-        <div class="sm__file">showroom/test-drive.ts</div>
-        <div class="sm__flow">
-          <span class="sm-node">requested</span>
-          <span class="sm-edge"><span class="sm-edge__labels"><span>confirm</span></span></span>
-          <span class="sm-node">confirmed</span>
-          <span class="sm-edge"><span class="sm-edge__labels"><span>complete</span></span></span>
-          <span class="sm-node sm-node--terminal">completed</span>
-        </div>
-        <div class="sm__note">Cancellable from <code>requested</code> and <code>confirmed</code> — both paths end at the <code>cancelled</code> terminal.</div>
-      </div>
-
-      <div class="sm" style="--sm-accent: var(--shr); --sm-dim: var(--shr-dim); --sm-fg: var(--shr-strong); --i:2">
-        <div class="sm__title">InventoryItem</div>
-        <div class="sm__file">showroom/inventory.ts</div>
-        <div class="sm__flow">
-          <span class="sm-node">available</span>
-          <span class="sm-edge"><span class="sm-edge__labels"><span>reserve</span></span></span>
-          <span class="sm-node">reserved</span>
-          <span class="sm-edge"><span class="sm-edge__labels"><span>confirm / lot sale</span></span></span>
-          <span class="sm-node sm-node--terminal">sold</span>
-        </div>
-        <div class="sm__note">Also: <code>available ⇄ unavailable</code> (take off / back on lot), <code>reserved → available</code> on cancel or expiry, <code>available → sold</code> for direct lot sales. <code>sold</code> is terminal — sold cars can't even be removed from stock.</div>
-      </div>
-
-      <div class="sm" style="--sm-accent: var(--shr); --sm-dim: var(--shr-dim); --sm-fg: var(--shr-strong); --i:3">
-        <div class="sm__title">Reservation</div>
-        <div class="sm__file">showroom/reservation.ts</div>
-        <div class="sm__flow">
-          <span class="sm-node">active</span>
-          <span class="sm-edge">
-            <span class="sm-edge__labels">
-              <span>fulfill → sells the car</span>
-              <span>expire (clock)</span>
-              <span>cancel → releases car</span>
-            </span>
-          </span>
-          <span class="sm-node sm-node--terminal">fulfilled / expired / cancelled</span>
-        </div>
-        <div class="sm__note">Expiry is checked against the injected clock via <code>expireIfPast(at)</code>; the service sweep (<code>releaseExpiredReservations</code>) restores vehicles to <code>available</code>.</div>
-      </div>
-
-      <div class="sm" style="--sm-accent: var(--shr); --sm-dim: var(--shr-dim); --sm-fg: var(--shr-strong); --i:4">
-        <div class="sm__title">PurchaseOrder</div>
-        <div class="sm__file">showroom/purchase-order.ts</div>
-        <div class="sm__flow">
-          <span class="sm-node">confirmed</span>
-          <span class="sm-edge"><span class="sm-edge__labels"><span>markPaid</span></span></span>
-          <span class="sm-node">paid</span>
-          <span class="sm-edge"><span class="sm-edge__labels"><span>markDelivered</span></span></span>
-          <span class="sm-node sm-node--terminal">delivered</span>
-        </div>
-        <div class="sm__note">Cancellable from <code>confirmed</code> and <code>paid</code> (ends at the <code>cancelled</code> terminal). Order status never affects stock — the vehicle transition happens once, at placement.</div>
-      </div>
-
-      <div class="blk blk--svc" style="--blk-accent: var(--svc); --i:5">
-        <div class="blk__label">design note</div>
-        <div class="blk__title">State machines live on the aggregate, policies live in the service</div>
+    <div class="card-grid">
+      <div class="ve-card ve-card--accent-enquiry" style="--i:0">
+        <div class="ve-card__label" style="color:var(--ctx-enquiry)">Cart</div>
+        <p>Accepts only <strong>finalized</strong> configurations, all in <strong>one currency</strong>; captures the chosen dealer; becomes immutable once submitted. <code>active &rarr; submitted</code>.</p>
         <ul class="node-list">
-          <li><b>Aggregate</b>: “may this status go to that one?” — pure legality, no context needed</li>
-          <li><b>Service</b>: “should this happen at all?” — availability, slot grid, hold window, who the customer is</li>
-          <li>That split is why <code>InventoryItem</code> can't be double-sold even if a caller forgets the service: <code>reserved</code> can only go to <code>sold</code> via an explicit, guarded transition</li>
+          <li><code>CART.CONFIGURATION_NOT_FINALIZED</code></li>
+          <li><code>CART.DUPLICATE_CONFIGURATION</code> · <code>CART.CURRENCY_MISMATCH</code></li>
+          <li><code>CART.EMPTY</code> · <code>CART.DEALER_NOT_SELECTED</code></li>
         </ul>
       </div>
+      <div class="ve-card ve-card--accent-enquiry" style="--i:1">
+        <div class="ve-card__label" style="color:var(--ctx-enquiry)">CartSubmission</div>
+        <p>The immutable payload handed to the dealer: <code>cartId</code>, <code>dealerId</code>, <code>customer</code> (name, email, phone), <code>lines</code> (configuration snapshots), <code>total</code> and <code>submittedAt</code>.</p>
+      </div>
+      <div class="ve-card ve-card--accent-enquiry" style="--i:2">
+        <div class="ve-card__label" style="color:var(--ctx-enquiry)">Dealer</div>
+        <p>An independent retail partner (<code>name</code>, <code>location</code>). Read through the <code>DealerRepository</code> port — the context never seeds dealer data.</p>
+      </div>
+      <div class="ve-card ve-card--accent-enquiry" style="--i:3">
+        <div class="ve-card__label" style="color:var(--ctx-enquiry)">Enquiry</div>
+        <p>Dealer-facing record of a submitted cart. Deliberately stops before purchase orders and fulfilment — the dealer finalises the sale in its own system.</p>
+      </div>
+      <div class="ve-card ve-card--accent-enquiry" style="--i:4">
+        <div class="ve-card__label" style="color:var(--ctx-enquiry)">EnquiryService</div>
+        <p>Application service: <code>createCart</code>, <code>createCustomer</code>, <code>addToCart</code>, async <code>selectDealer</code>/<code>submit</code>. Resolves dealers via the injected port; <code>DEALER.NOT_FOUND</code> when a dealer is unknown.</p>
+      </div>
     </div>
 
-    <!-- ============ 7 · WHERE RULES LIVE ============ -->
-    <div class="sec-head" id="s7" style="--sec-accent: var(--blueprint)">
+    <div class="callout">
+      <div class="callout__title">Enquiry, not an order</div>
+      Submitting a cart sends an enquiry — it does not create a <code>PurchaseOrder</code>, allocate stock, or charge anything. That keeps the manufacturer showroom free to decide how (or whether) the enquiry becomes a confirmed sale.
+    </div>
+  </section>
+
+  <!-- ================= 7. SHOWROOM ================= -->
+  <section class="sec" id="s7">
+    <div class="sec-head">
       <span class="sec-head__num">07</span>
-      <div>
-        <h2>Where each business rule lives</h2>
-        <p class="sec-head__sub">Invariants that concern a single object are enforced at its boundary; rules that span aggregates or contexts sit in the service. This table maps every rule to its owner.</p>
-      </div>
-      <div class="sec-head__rule"></div>
+      <h2>Showroom context</h2>
+      <span class="sec-head__tag tag-showroom">manufacturer-owned</span>
     </div>
+    <p class="lead">The dealership aggregate and its lifecycle state machines: physical stock, policy-aligned test drives, time-boxed holds and purchase orders.</p>
 
-    <div class="table-wrap">
-      <div class="table-scroll">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th style="min-width:300px">Business rule</th>
-              <th>Enforced by</th>
-              <th>Level</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td class="wide">Catalog is structurally sound — unique codes, valid group refs, cardinality ≤ group size, constraints reference real options</td>
-              <td><code>VehicleDefinition</code> constructor</td>
-              <td><span class="tag tag--shd">boundary</span></td>
-            </tr>
-            <tr>
-              <td class="wide">Group cardinality: min/max selections per group (e.g. exactly 1 color, 0–2 packages)</td>
-              <td><code>evaluateGroupCardinality</code></td>
-              <td><span class="tag tag--cfg">configurator</span></td>
-            </tr>
-            <tr>
-              <td class="wide">Option compatibility: <code>requires</code> / <code>excludes</code></td>
-              <td><code>evaluateConstraints</code></td>
-              <td><span class="tag tag--cfg">configurator</span></td>
-            </tr>
-            <tr>
-              <td class="wide">Price = base + Σ selected options (no discounts/taxes in core)</td>
-              <td><code>calculatePrice</code></td>
-              <td><span class="tag tag--cfg">configurator</span></td>
-            </tr>
-            <tr>
-              <td class="wide">Only a violation-free configuration can be finalized</td>
-              <td><code>Configuration.finalize()</code></td>
-              <td><span class="tag tag--cfg">aggregate</span></td>
-            </tr>
-            <tr>
-              <td class="wide">Legal status transitions on all 5 state machines</td>
-              <td><code>transitionTo()</code> on each aggregate</td>
-              <td><span class="tag tag--cfg">aggregate</span></td>
-            </tr>
-            <tr>
-              <td class="wide">Reservation window: <code>expiresAt</code> strictly after <code>createdAt</code></td>
-              <td><code>Reservation</code> constructor</td>
-              <td><span class="tag tag--shd">boundary</span></td>
-            </tr>
-            <tr>
-              <td class="wide">Order total must equal the configuration snapshot total</td>
-              <td><code>PurchaseOrder</code> constructor</td>
-              <td><span class="tag tag--shd">boundary</span></td>
-            </tr>
-            <tr>
-              <td class="wide">No test drives or reservations on cars that aren't <code>available</code></td>
-              <td><code>ShowroomService.bookTestDrive / reserve</code></td>
-              <td><span class="tag tag--shr">service · cross-aggregate</span></td>
-            </tr>
-            <tr>
-              <td class="wide">Slots must align to the policy grid (30 min, open weekdays, 09:00–18:00), no overlaps</td>
-              <td><code>ShowroomService.bookTestDrive</code></td>
-              <td><span class="tag tag--shr">service · policy</span></td>
-            </tr>
-            <tr>
-              <td class="wide">Expired holds release the vehicle back to <code>available</code></td>
-              <td><code>ShowroomService.releaseExpiredReservations</code></td>
-              <td><span class="tag tag--shr">service · clock</span></td>
-            </tr>
-            <tr>
-              <td class="wide">No double-selling: confirm reservation ⇒ item → <code>sold</code> + reservation → <code>fulfilled</code> atomically</td>
-              <td><code>ShowroomService.confirmReservation</code></td>
-              <td><span class="tag tag--shr">service · cross-aggregate</span></td>
-            </tr>
-            <tr>
-              <td class="wide">Orders require a finalized configuration (configurator context)</td>
-              <td><code>ShowroomService.placeOrder</code></td>
-              <td><span class="tag tag--svc">service · cross-context</span></td>
-            </tr>
-          </tbody>
-        </table>
+    <div class="card-grid">
+      <div class="ve-card ve-card--accent-showroom" style="--i:0">
+        <div class="ve-card__label" style="color:var(--ctx-showroom)">Showroom</div>
+        <p>The dealership aggregate root: owns inventory, test drives, reservations and orders; rejects duplicate VINs and illegal removals.</p>
+      </div>
+      <div class="ve-card ve-card--accent-showroom" style="--i:1">
+        <div class="ve-card__label" style="color:var(--ctx-showroom)">InventoryItem</div>
+        <p>One physical vehicle. Lifecycle enforced via <code>transitionTo</code>; <code>sold</code> is terminal. Used cars carry an <code>askingPrice</code> and odometer.</p>
+      </div>
+      <div class="ve-card ve-card--accent-showroom" style="--i:2">
+        <div class="ve-card__label" style="color:var(--ctx-showroom)">TestDriveBooking</div>
+        <p>Booked against policy-aligned 30-minute slots (weekdays 09:00–18:00, 15-minute gaps); overlap and alignment are enforced.</p>
+      </div>
+      <div class="ve-card ve-card--accent-showroom" style="--i:3">
+        <div class="ve-card__label" style="color:var(--ctx-showroom)">Reservation</div>
+        <p>Time-boxed hold (<code>active &rarr; fulfilled / expired / cancelled</code>). Expiry is clock-driven and swept by <code>releaseExpiredReservations</code>.</p>
+      </div>
+      <div class="ve-card ve-card--accent-showroom" style="--i:4">
+        <div class="ve-card__label" style="color:var(--ctx-showroom)">PurchaseOrder</div>
+        <p>Binds a customer + finalized configuration snapshot (+ optional stock VIN). <code>confirmed &rarr; paid &rarr; delivered</code>; order total must equal the configuration total.</p>
+      </div>
+      <div class="ve-card ve-card--accent-showroom" style="--i:5">
+        <div class="ve-card__label" style="color:var(--ctx-showroom)">ShowroomService</div>
+        <p>Cross-aggregate rules: no booking on reserved cars, no double-selling, slot grid, hold duration, customer registry (dedupe by email).</p>
       </div>
     </div>
+  </section>
 
-    <!-- ============ 8 · DOMAIN EVENTS ============ -->
-    <div class="sec-head" id="s8" style="--sec-accent: var(--blueprint)">
+  <!-- ================= 8. STATE MACHINES ================= -->
+  <section class="sec" id="s8">
+    <div class="sec-head">
       <span class="sec-head__num">08</span>
-      <div>
-        <h2>Domain event catalog</h2>
-        <p class="sec-head__sub">All events carry <code>type · aggregateId · occurredAt</code> plus a small payload. Aggregates record them; services drain and forward to the injectable publisher.</p>
-      </div>
-      <div class="sec-head__rule"></div>
+      <h2>All six lifecycle state machines</h2>
     </div>
-
     <div class="table-wrap">
       <div class="table-scroll">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Event</th>
-              <th>Recorded by</th>
-              <th>Payload highlights</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><code>configuration.option-selected</code></td>
-              <td><span class="tag tag--cfg">Configuration</span></td>
-              <td><small><code>optionCode</code></small></td>
-            </tr>
-            <tr>
-              <td><code>configuration.option-deselected</code></td>
-              <td><span class="tag tag--cfg">Configuration</span></td>
-              <td><small><code>optionCode</code></small></td>
-            </tr>
-            <tr>
-              <td><code>configuration.finalized</code></td>
-              <td><span class="tag tag--cfg">Configuration</span></td>
-              <td><small>full <code>ConfigurationSnapshot</code> — the seam payload</small></td>
-            </tr>
-            <tr>
-              <td><code>inventory.added</code></td>
-              <td><span class="tag tag--shr">Showroom</span></td>
-              <td><small><code>inventoryId · vin · sku</code></small></td>
-            </tr>
-            <tr>
-              <td><code>inventory.removed</code></td>
-              <td><span class="tag tag--shr">Showroom</span></td>
-              <td><small><code>inventoryId</code></small></td>
-            </tr>
-            <tr>
-              <td><code>inventory.status-changed</code></td>
-              <td><span class="tag tag--shr">InventoryItem</span></td>
-              <td><small><code>inventoryId · from · to</code></small></td>
-            </tr>
-            <tr>
-              <td><code>test-drive.booked</code></td>
-              <td><span class="tag tag--shr">Showroom</span></td>
-              <td><small><code>bookingId · inventoryId · customerId · start · end</code></small></td>
-            </tr>
-            <tr>
-              <td><code>test-drive.status-changed</code></td>
-              <td><span class="tag tag--shr">TestDriveBooking</span></td>
-              <td><small><code>bookingId · from · to</code></small></td>
-            </tr>
-            <tr>
-              <td><code>reservation.created</code></td>
-              <td><span class="tag tag--shr">Showroom</span></td>
-              <td><small><code>reservationId · inventoryId · customerId · expiresAt</code></small></td>
-            </tr>
-            <tr>
-              <td><code>reservation.status-changed</code></td>
-              <td><span class="tag tag--shr">Reservation</span></td>
-              <td><small><code>reservationId · from · to</code></small></td>
-            </tr>
-            <tr>
-              <td><code>order.placed</code></td>
-              <td><span class="tag tag--shr">Showroom</span></td>
-              <td><small><code>orderId · customerId · inventoryId? · totalCents · currency</code></small></td>
-            </tr>
-            <tr>
-              <td><code>order.status-changed</code></td>
-              <td><span class="tag tag--shr">PurchaseOrder</span></td>
-              <td><small><code>orderId · from · to</code></small></td>
-            </tr>
-            <tr>
-              <td><code>customer.registered</code></td>
-              <td><span class="tag tag--svc">ShowroomService</span></td>
-              <td><small><code>customerId · email</code></small></td>
-            </tr>
-          </tbody>
-        </table>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Aggregate</th>
+            <th>Context</th>
+            <th class="wide">Legal transitions</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>Configuration</code></td>
+            <td><span class="status status--ctx-config">configurator</span></td>
+            <td><code>mutable &rarr; finalized</code></td>
+            <td><small>finalize() rejected while violations exist; frozen afterwards</small></td>
+          </tr>
+          <tr>
+            <td><code>Cart</code></td>
+            <td><span class="status status--ctx-enquiry">enquiry</span></td>
+            <td><code>active &rarr; submitted</code></td>
+            <td><small>submitted carts reject every change</small></td>
+          </tr>
+          <tr>
+            <td><code>InventoryItem</code></td>
+            <td><span class="status status--ctx-showroom">showroom</span></td>
+            <td><code>available &rarr; reserved &rarr; sold</code><br><code>available &harr; unavailable</code></td>
+            <td><small>sold is terminal; reserved can release back to available</small></td>
+          </tr>
+          <tr>
+            <td><code>TestDriveBooking</code></td>
+            <td><span class="status status--ctx-showroom">showroom</span></td>
+            <td><code>requested &rarr; confirmed &rarr; completed</code><br><code>requested / confirmed &rarr; cancelled</code></td>
+            <td><small>30-minute aligned slots on open weekdays</small></td>
+          </tr>
+          <tr>
+            <td><code>Reservation</code></td>
+            <td><span class="status status--ctx-showroom">showroom</span></td>
+            <td><code>active &rarr; fulfilled</code><br><code>active &rarr; expired / cancelled</code></td>
+            <td><small>expiry checked against an injected clock</small></td>
+          </tr>
+          <tr>
+            <td><code>PurchaseOrder</code></td>
+            <td><span class="status status--ctx-showroom">showroom</span></td>
+            <td><code>confirmed &rarr; paid &rarr; delivered</code><br><code>confirmed / paid &rarr; cancelled</code></td>
+            <td><small>delivered and cancelled are terminal</small></td>
+          </tr>
+        </tbody>
+      </table>
       </div>
     </div>
+  </section>
 
-    <!-- ============ 9 · SOURCE MAP ============ -->
-    <details class="collapsible" id="s9">
-      <summary>Source map — where everything lives</summary>
-      <div class="collapsible__body">
-        <pre class="dir-tree">src/
-├── domain/
-│   ├── <span class="hl-shd">shared/</span>               <span class="ann">building blocks — no business rules</span>
-│   │   ├── <span class="hl-shd">money.ts</span>          <span class="ann">integer-cents money VO</span>
-│   │   ├── <span class="hl-shd">vin.ts</span>            <span class="ann">FMVSS-115 check-digit VIN VO</span>
-│   │   ├── <span class="hl-shd">time-slot.ts</span>      <span class="ann">half-open interval + slot helpers</span>
-│   │   ├── <span class="hl-shd">result.ts</span>         <span class="ann">ok()/fail() result type</span>
-│   │   ├── <span class="hl-shd">errors.ts</span>         <span class="ann">DomainError { code, message, details }</span>
-│   │   └── <span class="hl-shd">entity.ts</span>         <span class="ann">Entity / AggregateRoot + event recording</span>
-│   ├── <span class="hl-cfg">configurator/</span>          <span class="ann">context 01 — build the car</span>
-│   │   ├── <span class="hl-cfg">vehicle.ts</span>         <span class="ann">VehicleDefinition, OptionGroup, Option</span>
-│   │   ├── <span class="hl-cfg">constraints.ts</span>     <span class="ann">requires/excludes + cardinality checks</span>
-│   │   ├── <span class="hl-cfg">price-calculator.ts</span> <span class="ann">pure pricing function</span>
-│   │   ├── <span class="hl-cfg">configuration.ts</span>    <span class="ann">★ Configuration aggregate + snapshot</span>
-│   │   ├── <span class="hl-cfg">configuration-report.ts</span> <span class="ann">{ isValid, violations, totalPrice }</span>
-│   │   └── <span class="hl-cfg">configurator-service.ts</span> <span class="ann">orchestration shell</span>
-│   └── <span class="hl-shr">showroom/</span>              <span class="ann">context 02 — sell the car</span>
-│       ├── <span class="hl-shr">inventory.ts</span>        <span class="ann">★ Showroom aggregate + InventoryItem lifecycle</span>
-│       ├── <span class="hl-shr">test-drive.ts</span>       <span class="ann">booking state machine</span>
-│       ├── <span class="hl-shr">reservation.ts</span>      <span class="ann">time-boxed hold, clock-driven expiry</span>
-│       ├── <span class="hl-shr">purchase-order.ts</span>   <span class="ann">snapshot-binding order state machine</span>
-│       ├── <span class="hl-shr">customer.ts</span>         <span class="ann">plain entity</span>
-│       └── <span class="hl-shr">showroom-service.ts</span>  <span class="ann">policies + cross-aggregate rules</span>
-├── index.ts                <span class="ann">public exports</span>
-tests/                      <span class="ann">node:test suites + FakeClock fixtures</span>
-demo.ts                     <span class="ann">end-to-end walkthrough (Aurora Sedan)</span></pre>
+  <!-- ================= 9. RULES ================= -->
+  <section class="sec" id="s9">
+    <div class="sec-head">
+      <span class="sec-head__num">09</span>
+      <h2>Where each business rule lives</h2>
+    </div>
+    <p class="lead">Rules internal to one aggregate live on the aggregate; rules that cross aggregate boundaries live in the application service; structural invariants are enforced at the constructor.</p>
+    <div class="table-wrap">
+      <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Business rule</th>
+            <th>Location</th>
+            <th class="wide">How it is enforced</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Option group cardinality (min/max selections)</td>
+            <td><span class="status status--ctx-config">configurator</span></td>
+            <td><code>evaluateGroupCardinality</code> &rarr; <code>GROUP.UNDERFLOW</code> / <code>GROUP.OVERFLOW</code></td>
+          </tr>
+          <tr>
+            <td>Option compatibility (requires / excludes)</td>
+            <td><span class="status status--ctx-config">configurator</span></td>
+            <td><code>evaluateConstraints</code> &rarr; <code>CONSTRAINT.REQUIRES</code> / <code>CONSTRAINT.EXCLUDES</code></td>
+          </tr>
+          <tr>
+            <td>Broken catalog definitions never enter the system</td>
+            <td><span class="status status--ctx-config">configurator</span></td>
+            <td><code>VehicleDefinition</code> constructor — duplicate codes, unknown group refs, cardinality &gt; group size, dangling constraints</td>
+          </tr>
+          <tr>
+            <td>Only finalized configurations may be ordered / carted</td>
+            <td><span class="status status--ctx-config">configurator</span> + <span class="status status--ctx-enquiry">enquiry</span></td>
+            <td><code>Configuration.finalize</code> guard · <code>Cart.addConfiguration</code></td>
+          </tr>
+          <tr>
+            <td>A cart is one currency only</td>
+            <td><span class="status status--ctx-enquiry">enquiry</span></td>
+            <td><code>Cart.addConfiguration</code> &rarr; <code>CART.CURRENCY_MISMATCH</code></td>
+          </tr>
+          <tr>
+            <td>The dealer must exist and be the selected one</td>
+            <td><span class="status status--ctx-enquiry">enquiry</span></td>
+            <td><code>EnquiryService</code> via <code>DealerRepository</code> port &rarr; <code>DEALER.NOT_FOUND</code> / <code>ENQUIRY.DEALER_MISMATCH</code></td>
+          </tr>
+          <tr>
+            <td>No test drive or reservation on a non-available vehicle</td>
+            <td><span class="status status--ctx-showroom">showroom</span></td>
+            <td><code>ShowroomService.bookTestDrive</code> / <code>reserve</code> &rarr; <code>INVENTORY.NOT_AVAILABLE</code></td>
+          </tr>
+          <tr>
+            <td>Slots align to the 30-minute grid on open weekdays</td>
+            <td><span class="status status--ctx-showroom">showroom</span></td>
+            <td><code>ShowroomService.generateSlots</code> + <code>bookTestDrive</code> &rarr; <code>TEST_DRIVE.SLOT_DURATION</code> / <code>SLOT_ALIGNMENT</code> / <code>CLOSED</code></td>
+          </tr>
+          <tr>
+            <td>Holds expire after the policy window</td>
+            <td><span class="status status--ctx-showroom">showroom</span></td>
+            <td><code>Reservation.isExpired</code> + <code>releaseExpiredReservations</code></td>
+          </tr>
+          <tr>
+            <td>No double-selling; sold is terminal</td>
+            <td><span class="status status--ctx-showroom">showroom</span></td>
+            <td><code>InventoryItem.transitionTo</code> + <code>ShowroomService.placeOrder</code></td>
+          </tr>
+          <tr>
+            <td>Order total must equal the configuration total</td>
+            <td><span class="status status--ctx-showroom">showroom</span></td>
+            <td><code>PurchaseOrder</code> constructor &rarr; <code>ORDER.PRICE_MISMATCH</code></td>
+          </tr>
+          <tr>
+            <td>Currency mixing is a programming error</td>
+            <td><span class="status status--ctx-shared">shared</span></td>
+            <td><code>Money</code> value object throws on cross-currency arithmetic</td>
+          </tr>
+        </tbody>
+      </table>
       </div>
-    </details>
+    </div>
+  </section>
 
-    <footer>
-      <span>vehicle-configurator-domain · MIT © namuan</span>
-      <span>40 tests passing · strict TypeScript · zero runtime deps</span>
-    </footer>
+  <!-- ================= 10. EVENTS ================= -->
+  <section class="sec" id="s10">
+    <div class="sec-head">
+      <span class="sec-head__num">10</span>
+      <h2>Domain event catalog</h2>
+    </div>
+    <p class="lead">Aggregates record events in memory; services drain them and hand them to an injectable <code>EventPublisher</code> — typically an outbox or bus adapter in a real application.</p>
+    <div class="table-wrap">
+      <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Event</th>
+            <th>Context</th>
+            <th class="wide">Payload</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>configuration.option-selected</code></td><td><span class="status status--ctx-config">configurator</span></td><td><small><code>optionCode</code></small></td></tr>
+          <tr><td><code>configuration.option-deselected</code></td><td><span class="status status--ctx-config">configurator</span></td><td><small><code>optionCode</code></small></td></tr>
+          <tr><td><code>configuration.finalized</code></td><td><span class="status status--ctx-config">configurator</span></td><td><small><code>snapshot</code></small></td></tr>
+          <tr><td><code>cart.line-added</code></td><td><span class="status status--ctx-enquiry">enquiry</span></td><td><small><code>configurationId</code></small></td></tr>
+          <tr><td><code>cart.dealer-selected</code></td><td><span class="status status--ctx-enquiry">enquiry</span></td><td><small><code>dealerId</code></small></td></tr>
+          <tr><td><code>cart.submitted</code></td><td><span class="status status--ctx-enquiry">enquiry</span></td><td><small><code>submission</code> (CartSubmission)</small></td></tr>
+          <tr><td><code>enquiry.submitted</code></td><td><span class="status status--ctx-enquiry">enquiry</span></td><td><small><code>dealerId</code> · <code>cartId</code></small></td></tr>
+          <tr><td><code>customer.registered</code></td><td><span class="status status--ctx-showroom">showroom</span></td><td><small><code>customerId</code> · <code>email</code></small></td></tr>
+          <tr><td><code>inventory.added</code></td><td><span class="status status--ctx-showroom">showroom</span></td><td><small><code>inventoryId</code> · <code>vin</code> · <code>sku</code></small></td></tr>
+          <tr><td><code>inventory.removed</code></td><td><span class="status status--ctx-showroom">showroom</span></td><td><small><code>inventoryId</code></small></td></tr>
+          <tr><td><code>inventory.status-changed</code></td><td><span class="status status--ctx-showroom">showroom</span></td><td><small><code>inventoryId</code> · <code>from</code> · <code>to</code></small></td></tr>
+          <tr><td><code>test-drive.booked</code></td><td><span class="status status--ctx-showroom">showroom</span></td><td><small><code>bookingId</code> · <code>inventoryId</code> · <code>customerId</code> · <code>start</code> · <code>end</code></small></td></tr>
+          <tr><td><code>test-drive.status-changed</code></td><td><span class="status status--ctx-showroom">showroom</span></td><td><small><code>bookingId</code> · <code>from</code> · <code>to</code></small></td></tr>
+          <tr><td><code>reservation.created</code></td><td><span class="status status--ctx-showroom">showroom</span></td><td><small><code>reservationId</code> · <code>inventoryId</code> · <code>customerId</code> · <code>expiresAt</code></small></td></tr>
+          <tr><td><code>reservation.status-changed</code></td><td><span class="status status--ctx-showroom">showroom</span></td><td><small><code>reservationId</code> · <code>from</code> · <code>to</code></small></td></tr>
+          <tr><td><code>order.placed</code></td><td><span class="status status--ctx-showroom">showroom</span></td><td><small><code>orderId</code> · <code>customerId</code> · <code>inventoryId</code> · <code>totalCents</code> · <code>currency</code></small></td></tr>
+          <tr><td><code>order.status-changed</code></td><td><span class="status status--ctx-showroom">showroom</span></td><td><small><code>orderId</code> · <code>from</code> · <code>to</code></small></td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </section>
 
-  </div><!-- /main -->
+  <!-- ================= 11. SOURCE LAYOUT ================= -->
+  <section class="sec" id="s11">
+    <div class="sec-head">
+      <span class="sec-head__num">11</span>
+      <h2>Source layout</h2>
+    </div>
+    <p class="lead">The folder structure mirrors the bounded contexts — <code>src/domain</code> holds the pure domain and its ports; <code>src/infrastructure</code> holds the adapters that talk to the outside world.</p>
+
+    <div class="dir-tree-card">
+      <div class="dir-tree-card__header">src/ — domain &amp; infrastructure</div>
+<pre class="dir-tree">src/
+├── domain/
+│   ├── shared/                      <span class="ann">— shared kernel</span>
+│   │   ├── money.ts                 <span class="ann">— integer-cents Money, cross-currency throws</span>
+│   │   ├── vin.ts                   <span class="ann">— FMVSS-115 check digit</span>
+│   │   ├── time-slot.ts             <span class="ann">— half-open intervals</span>
+│   │   ├── result.ts                <span class="ann">— ok()/fail()</span>
+│   │   ├── errors.ts                <span class="ann">— DomainError { code, message, details }</span>
+│   │   ├── customer.ts              <span class="ann">— cross-context identity</span>
+│   │   └── entity.ts                <span class="ann">— Entity / AggregateRoot + events</span>
+│   ├── <span class="hl-config">configurator/</span>               <span class="ann">— manufacturer configuration context</span>
+│   │   ├── vehicle.ts               <span class="ann">— VehicleDefinition, OptionGroup, Option</span>
+│   │   ├── vehicle-catalog-repository.ts  <span class="ann">— PORT: catalog data source</span>
+│   │   ├── constraints.ts           <span class="ann">— requires / excludes rules</span>
+│   │   ├── price-calculator.ts      <span class="ann">— MSRP + delivery + options</span>
+│   │   ├── configuration.ts         <span class="ann">— Configuration aggregate</span>
+│   │   └── configurator-service.ts
+│   ├── <span class="hl-enquiry">enquiry/</span>                    <span class="ann">— buyer journey to an independent dealer</span>
+│   │   ├── cart.ts                  <span class="ann">— multi-configuration cart + payload</span>
+│   │   ├── dealer.ts                <span class="ann">— independent retail partner</span>
+│   │   ├── dealer-repository.ts     <span class="ann">— PORT: dealer data source</span>
+│   │   ├── enquiry.ts               <span class="ann">— dealer-facing submitted enquiry</span>
+│   │   └── enquiry-service.ts
+│   └── <span class="hl-showroom">showroom/</span>                   <span class="ann">— manufacturer-owned showroom</span>
+│       ├── inventory.ts             <span class="ann">— Showroom + InventoryItem lifecycle</span>
+│       ├── test-drive.ts            <span class="ann">— booking state machine</span>
+│       ├── reservation.ts           <span class="ann">— time-boxed hold</span>
+│       ├── purchase-order.ts
+│       └── showroom-service.ts
+├── <span class="hl-infra">infrastructure/</span>                <span class="ann">— adapters outside the domain</span>
+│   └── api/
+│       ├── api-client.ts            <span class="ann">— ApiClient port + HttpApiClient + ApiError</span>
+│       ├── dto.ts                   <span class="ann">— wire shapes (cents + currency)</span>
+│       ├── mappers.ts               <span class="ann">— DTO &rarr; domain mapping + payload guards</span>
+│       ├── vehicle-catalog-api-repository.ts
+│       └── dealer-api-repository.ts
+├── index.ts                         <span class="ann">— public exports</span>
+tests/                               <span class="ann">— node:test suites + fixtures</span>
+demo.ts                              <span class="ann">— end-to-end journey via API ports</span></pre>
+    </div>
+
+    <div class="callout">
+      <div class="callout__title">Quality gates</div>
+      Every push runs <code>npm run verify</code>: strict typecheck, Biome lint + format, import-path and void-expression gates, knip, and 100% line / branch / function test coverage.
+    </div>
+  </section>
+
+  <footer style="margin-top:80px;padding-top:24px;border-top:1px solid var(--border);color:var(--text-dim);font-family:var(--font-mono);font-size:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px">
+    <span>vehicle-configurator-domain — domain model</span>
+    <span>configurator · enquiry · showroom · ports &amp; adapters</span>
+  </footer>
+
+</div><!-- /main -->
 </div><!-- /wrap -->
 
 <script type="module">
   import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
-  import elkLayouts from 'https://cdn.jsdelivr.net/npm/@mermaid-js/layout-elk/dist/mermaid-layout-elk.esm.min.mjs';
 
   const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-
-  mermaid.registerLayoutLoaders(elkLayouts);
   mermaid.initialize({
     startOnLoad: true,
     theme: 'base',
     look: 'classic',
-    layout: 'elk',
     themeVariables: {
-      primaryColor: isDark ? '#1a2a3e' : '#f3f0e8',
-      primaryBorderColor: isDark ? '#4db6ae' : '#0e6f6b',
-      primaryTextColor: isDark ? '#dbe6f2' : '#22303f',
-      secondaryColor: isDark ? '#1a2a3e' : '#f3f0e8',
-      secondaryBorderColor: isDark ? '#4db6ae' : '#0e6f6b',
-      secondaryTextColor: isDark ? '#dbe6f2' : '#22303f',
-      tertiaryColor: isDark ? '#1a2a3e' : '#f3f0e8',
-      tertiaryBorderColor: isDark ? '#e0854f' : '#c2541f',
-      tertiaryTextColor: isDark ? '#dbe6f2' : '#22303f',
-      lineColor: isDark ? '#7d93ad' : '#6a7a8c',
-      fontSize: '17px',
-      fontFamily: "'Fragment Mono', monospace",
-      clusterBkg: isDark ? '#142030' : '#fbfaf5',
-      clusterBorder: isDark ? '#3d5066' : '#9aa7b5',
-      edgeLabelBackground: isDark ? '#142030' : '#fbfaf5',
+      primaryColor: isDark ? '#26303c' : '#eef1f6',
+      primaryBorderColor: isDark ? '#9db8d8' : '#1e3a5f',
+      primaryTextColor: isDark ? '#f0ece2' : '#26303c',
+      secondaryColor: isDark ? '#2c2620' : '#f6efe2',
+      secondaryBorderColor: isDark ? '#e08a5f' : '#bf4a1f',
+      secondaryTextColor: isDark ? '#f0ece2' : '#26303c',
+      tertiaryColor: isDark ? '#242b20' : '#eef3e6',
+      tertiaryBorderColor: isDark ? '#a3c07a' : '#5c7a3a',
+      tertiaryTextColor: isDark ? '#f0ece2' : '#26303c',
+      lineColor: isDark ? '#5c6672' : '#8d9299',
+      fontSize: '16px',
+      fontFamily: 'var(--font-body)',
+      clusterBkg: isDark ? '#1b212b' : '#ffffff',
+      clusterBorder: isDark ? '#3a4350' : '#d8d4ca',
+      clusterTitleFontSize: '11px',
     }
   });
 </script>
 
 <script>
-  var INITIAL_ZOOM = 1.35;
+  var INITIAL_ZOOM = 1.1;
 
   function zoomDiagram(btn, factor) {
     var wrap = btn.closest('.mermaid-wrap');
@@ -1713,38 +1480,31 @@ demo.ts                     <span class="ann">end-to-end walkthrough (Aurora Sed
   }
 
   function openDiagramFullscreen(btn) {
-    var wrap = btn.closest('.mermaid-wrap');
-    openMermaidInNewTab(wrap);
+    openMermaidInNewTab(btn.closest('.mermaid-wrap'));
   }
 
   function openMermaidInNewTab(wrap) {
     var svg = wrap.querySelector('.mermaid svg');
     if (!svg) return;
-
     var clone = svg.cloneNode(true);
     clone.style.zoom = '';
     clone.style.transform = '';
-
     var styles = getComputedStyle(document.documentElement);
-    var bg = styles.getPropertyValue('--bg').trim() || '#f3f0e8';
-
+    var bg = styles.getPropertyValue('--bg').trim() || '#ffffff';
     var html = '<!DOCTYPE html>' +
       '<html lang="en"><head><meta charset="UTF-8">' +
       '<meta name="viewport" content="width=device-width, initial-scale=1.0">' +
-      '<title>Vehicle Configurator — Big Picture</title>' +
-      '<style>' +
+      '<title>Diagram</title><style>' +
       'body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: ' + bg + '; padding: 40px; box-sizing: border-box; }' +
-      'svg { max-width: 100%; max-height: 92vh; height: auto; }' +
-      '</style></head><body>' +
-      clone.outerHTML +
-      '</body></html>';
-
+      'svg { max-width: 100%; max-height: 90vh; height: auto; }' +
+      '</style></head><body>' + clone.outerHTML + '</body></html>';
     var blob = new Blob([html], { type: 'text/html' });
-    window.open(URL.createObjectURL(blob), '_blank');
+    var url = URL.createObjectURL(blob);
+    window.open(url, '_blank');
   }
 
-  document.querySelectorAll('.mermaid-wrap').forEach(function(wrap) {
-    wrap.addEventListener('wheel', function(e) {
+  document.querySelectorAll('.mermaid-wrap').forEach(function (wrap) {
+    wrap.addEventListener('wheel', function (e) {
       if (!e.ctrlKey && !e.metaKey) return;
       e.preventDefault();
       var target = wrap.querySelector('.mermaid');
@@ -1756,7 +1516,7 @@ demo.ts                     <span class="ann">end-to-end walkthrough (Aurora Sed
     }, { passive: false });
 
     var startX, startY, scrollL, scrollT, startTime, didPan;
-    wrap.addEventListener('mousedown', function(e) {
+    wrap.addEventListener('mousedown', function (e) {
       if (e.target.closest('.zoom-controls')) return;
       wrap.classList.add('is-panning');
       startX = e.clientX;
@@ -1766,7 +1526,7 @@ demo.ts                     <span class="ann">end-to-end walkthrough (Aurora Sed
       startTime = Date.now();
       didPan = false;
     });
-    window.addEventListener('mousemove', function(e) {
+    window.addEventListener('mousemove', function (e) {
       if (!wrap.classList.contains('is-panning')) return;
       var dx = e.clientX - startX;
       var dy = e.clientY - startY;
@@ -1774,57 +1534,30 @@ demo.ts                     <span class="ann">end-to-end walkthrough (Aurora Sed
       wrap.scrollLeft = scrollL - dx;
       wrap.scrollTop = scrollT - dy;
     });
-    window.addEventListener('mouseup', function() {
+    window.addEventListener('mouseup', function () {
       if (!wrap.classList.contains('is-panning')) return;
       wrap.classList.remove('is-panning');
       var elapsed = Date.now() - startTime;
-      if (!didPan && elapsed < 300) {
-        openMermaidInNewTab(wrap);
-      }
+      if (!didPan && elapsed < 300) openMermaidInNewTab(wrap);
     });
   });
 
-  // Scroll spy for TOC
-  (function() {
-    var toc = document.getElementById('toc');
-    var links = toc.querySelectorAll('a');
-    var sections = [];
-
-    links.forEach(function(link) {
-      var id = link.getAttribute('href').slice(1);
-      var el = document.getElementById(id);
-      if (el) sections.push({ id: id, el: el, link: link });
+  // TOC scrollspy
+  var tocLinks = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+  var sections = tocLinks.map(function (a) {
+    return document.querySelector(a.getAttribute('href'));
+  });
+  var observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        var id = entry.target.getAttribute('id');
+        tocLinks.forEach(function (a) {
+          a.classList.toggle('active', a.getAttribute('href') === '#' + id);
+        });
+      }
     });
-
-    var observer = new IntersectionObserver(function(entries) {
-      entries.forEach(function(entry) {
-        if (entry.isIntersecting) {
-          links.forEach(function(l) { l.classList.remove('active'); });
-          var match = sections.find(function(s) { return s.el === entry.target; });
-          if (match) {
-            match.link.classList.add('active');
-            if (window.innerWidth <= 1000) {
-              match.link.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-            }
-          }
-        }
-      });
-    }, { rootMargin: '-10% 0px -80% 0px' });
-
-    sections.forEach(function(s) { observer.observe(s.el); });
-
-    links.forEach(function(link) {
-      link.addEventListener('click', function(e) {
-        e.preventDefault();
-        var id = link.getAttribute('href').slice(1);
-        var el = document.getElementById(id);
-        if (el) {
-          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          history.replaceState(null, '', '#' + id);
-        }
-      });
-    });
-  })();
+  }, { rootMargin: '-20% 0px -70% 0px' });
+  sections.forEach(function (s) { if (s) observer.observe(s); });
 </script>
 
 </body>

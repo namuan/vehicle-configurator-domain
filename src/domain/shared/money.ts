@@ -4,12 +4,17 @@
  */
 export type Currency = 'USD' | 'EUR' | 'GBP' | 'JPY';
 
-const CURRENCY_DECIMALS: Record<Currency, number> = {
+const CURRENCY_DECIMALS: Readonly<Record<Currency, number>> = {
   USD: 2,
   EUR: 2,
   GBP: 2,
   JPY: 0,
 };
+
+/** Decimal places for a currency, used by presentation layers to format amounts. */
+export function currencyDecimals(currency: Currency): number {
+  return CURRENCY_DECIMALS[currency];
+}
 
 export class Money {
   private constructor(

@@ -3,6 +3,9 @@ import { DomainError } from './errors';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+/** Reused by the application layer for fast field validation; Customer remains authoritative. */
+export { EMAIL_PATTERN };
+
 /** A customer who can book test drives, reserve vehicles and place orders. */
 export class Customer extends Entity<string> {
   readonly name: string;

@@ -39,12 +39,12 @@ export type { EnquirySubmitted } from './domain/enquiry/enquiry';
 export { Enquiry } from './domain/enquiry/enquiry';
 export type { EnquiryServiceDeps } from './domain/enquiry/enquiry-service';
 export { EnquiryService } from './domain/enquiry/enquiry-service';
-export { Customer } from './domain/shared/customer';
+export { Customer, EMAIL_PATTERN } from './domain/shared/customer';
 export type { DomainEvent, EventPublisher } from './domain/shared/entity';
 export { AggregateRoot, Entity, noopPublisher } from './domain/shared/entity';
 export { DomainError } from './domain/shared/errors';
 export type { Currency } from './domain/shared/money';
-export { Money } from './domain/shared/money';
+export { currencyDecimals, Money } from './domain/shared/money';
 export { fail, isOk, mapOk, ok, Result, unwrap } from './domain/shared/result';
 export {
   isoWeekday,

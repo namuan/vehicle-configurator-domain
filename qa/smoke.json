@@ -1,0 +1,72 @@
+{
+  "url": "http://localhost:8123/app/ui/index.html",
+  "timeout": 15000,
+  "steps": [
+    { "wait": ".vehicle-card" },
+    {
+      "expect": {
+        "label": "catalog lists two vehicles",
+        "count": { "sel": ".vehicle-card", "eq": 2 }
+      }
+    },
+
+    { "click": "[data-action=\"configure\"][data-sku=\"AUR-SEDAN-LR-2025\"]" },
+    { "wait": ".opt-group" },
+    {
+      "expect": {
+        "label": "configurator shows live pricing",
+        "count": { "sel": ".price-card", "eq": 1 }
+      }
+    },
+    { "click": "input[data-action=\"toggle\"][data-code=\"EXT_RED\"]" },
+    { "click": "input[data-action=\"toggle\"][data-code=\"WHEEL_20\"]" },
+    { "click": "input[data-action=\"toggle\"][data-code=\"INT_WHITE\"]" },
+    {
+      "expect": {
+        "label": "save enabled once build is valid",
+        "count": { "sel": "[data-action=\"save\"]:not([disabled])", "eq": 1 }
+      }
+    },
+
+    { "click": "[data-action=\"save\"]" },
+    { "wait": ".cart-lines" },
+    { "expect": { "label": "cart holds one vehicle", "count": { "sel": ".cart-line", "eq": 1 } } },
+    { "click": "[data-action=\"catalog\"]" },
+    { "wait": ".vehicle-card" },
+    { "click": "[data-action=\"configure\"][data-sku=\"AUR-TRAIL-AWD-2025\"]" },
+    { "wait": ".opt-group" },
+    { "click": "input[data-action=\"toggle\"][data-code=\"EXT_GREEN\"]" },
+    { "click": "input[data-action=\"toggle\"][data-code=\"WHEEL_19\"]" },
+    { "click": "input[data-action=\"toggle\"][data-code=\"INT_CHARCOAL\"]" },
+    { "click": "input[data-action=\"toggle\"][data-code=\"PKG_ADVENTURE\"]" },
+    { "click": "[data-action=\"save\"]" },
+    { "wait": ".cart-lines" },
+    { "expect": { "label": "cart holds two vehicles", "count": { "sel": ".cart-line", "eq": 2 } } },
+
+    { "click": "[data-action=\"to-dealer\"]" },
+    { "wait": ".dealer-card" },
+    { "expect": { "label": "two dealers listed", "count": { "sel": ".dealer-card", "eq": 2 } } },
+    { "click": "input[data-action=\"dealer\"][data-id=\"dealer-2\"]" },
+    {
+      "expect": {
+        "label": "continue enabled after dealer pick",
+        "count": { "sel": "[data-action=\"checkout\"]:not([disabled])", "eq": 1 }
+      }
+    },
+
+    { "click": "[data-action=\"checkout\"]" },
+    { "wait": ".checkout-form" },
+    { "fill": { "sel": "input[name=\"name\"]", "value": "Ada Lovelace" } },
+    { "fill": { "sel": "input[name=\"email\"]", "value": "ada@example.com" } },
+    { "fill": { "sel": "input[name=\"phone\"]", "value": "+1 555 0100" } },
+    { "click": ".checkout-form button[type=\"submit\"]" },
+    { "wait": ".step-done" },
+    {
+      "expect": {
+        "label": "enquiry sent with two vehicles",
+        "count": { "sel": ".step-done .summary-line", "eq": 2 }
+      }
+    },
+    { "expect": { "label": "no console or page errors", "noErrors": true } }
+  ]
+}

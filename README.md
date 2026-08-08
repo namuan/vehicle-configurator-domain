@@ -20,6 +20,9 @@
 - **Ports & adapters** — the domain declares repository ports (`VehicleCatalogRepository`, `DealerRepository`); HTTP
   adapters in `src/infrastructure/api/` fetch DTOs and map them into domain objects. Data sources can be swapped (HTTP
   API, database, in-memory) without touching the domain.
+- **Application + UI** — `app/` holds an application-layer `JourneyService` (one method per use case, returning
+  immutable view models) and a thin browser UI that only renders those views and dispatches intents. The UI holds no
+  business rules.
 - **Pure domain** — every dependency (ids, clock, event publisher, data-source ports) is injected; no framework, no I/O,
   fully deterministic and unit-testable.
 - **`Result` over exceptions** — business failures are returned as typed
@@ -68,6 +71,14 @@ src/
 │       ├── vehicle-catalog-api-repository.ts
 │       └── dealer-api-repository.ts
 ├── index.ts               # Public exports
+app/                       # Application + UI layer
+│   ├── journey-service.ts #   Use-case facade: orchestrates services + ports
+│   ├── journey-view.ts    #   Presentation models + domain → view mapping
+│   ├── render.ts          #   View model → HTML (pure, testable)
+│   ├── seed-api.ts        #   In-memory ApiClient + seed DTOs (shared with demo)
+│   └── ui/
+│       ├── index.html     #   Static shell + brand CSS
+│       └── main.ts        #   Browser composition root (bundled by esbuild)
 tests/                     # node:test suites + fixtures
 demo.ts                    # End-to-end walkthrough (data via API ports)
 ```
@@ -141,6 +152,50 @@ constructors re-validate every invariant. `EnquiryService` depends on the
 in-memory fixtures without touching the domain. `demo.ts` wires an in-memory API stub through the same ports; production
 points the ports at real endpoints with `HttpApiClient`.
 
+## Application & UI layer (`app/`)
+
+The browser UI follows the same layering rules as the domain:
+
+- **`JourneyService`** is the application layer. Every method is one use case (configure, save to cart, choose
+  dealer, submit enquiry) and returns an immutable `JourneyView` — plain data the UI can render. It orchestrates
+  `ConfiguratorService` / `EnquiryService` and the repository ports; business failures become `notice`s or field
+  errors on the view.
+- **`render.ts`** is a pure function from `JourneyView` to HTML. No DOM, no events, no business rules — it is fully
+  unit-tested.
+- **`main.ts`** is the composition root: it wires the ports to their adapters (in-memory seed API for the demo;
+  `HttpApiClient` in production), owns the DOM, and dispatches intents. Everything else on the page is a render of
+  the current view.
+
+```bash
+npm run ui      # bundle with esbuild and open app/ui/index.html
+```
+
+### Screenshots
+
+The full journey, driven end-to-end by a real Chromium through the QA scripts in
+[`qa/`](qa/):
+
+| Showroom floor | Configure the Sedan | Cart with two vehicles |
+| --- | --- | --- |
+| ![Showroom floor](docs/screenshots/01-catalog.png) | ![Configure the Sedan](docs/screenshots/02-configure-sedan.png) | ![Cart with two vehicles](docs/screenshots/03-cart-two-vehicles.png) |
+
+| Choose a dealer | Personal details | Enquiry sent |
+| --- | --- | --- |
+| ![Choose a dealer](docs/screenshots/04-dealer.png) | ![Personal details](docs/screenshots/05-checkout.png) | ![Enquiry sent](docs/screenshots/06-enquiry-sent.png) |
+
+| Dark mode | Mobile (390px) |
+| --- | --- |
+| ![Dark mode catalog](docs/screenshots/07-catalog-dark.png) | ![Mobile catalog](docs/screenshots/09-catalog-mobile.png) |
+
+```bash
+# regenerate the screenshots
+python3 -m http.server 8123 &          # serve the app
+node ~/.agents/skills/webapp-qa/scripts/qa-shots.mjs qa/shots-light.json
+node ~/.agents/skills/webapp-qa/scripts/qa-shots.mjs qa/shots-dark.json
+node ~/.agents/skills/webapp-qa/scripts/qa-shots.mjs qa/shots-mobile.json
+node ~/.agents/skills/webapp-qa/scripts/qa-smoke.mjs qa/smoke.json
+```
+
 ## Conventions
 
 - **Business failures return `Result`, programming errors throw.** e.g.
@@ -207,8 +262,9 @@ configurator.report(configuration); // { isValid, violations, totalPrice }
 unwrap(configurator.finalize(configuration)); // freeze — can no longer be modified
 ```
 
-See `demo.ts` for the full journey: browse an API-served catalog → configure and price two vehicles → save each to a
-cart → select an API-served dealer → enter contact details → submit the complete enquiry.
+See `demo.ts` for the full journey in the terminal, or run `npm run ui` to drive the same journey in the browser:
+browse an API-served catalog → configure and price two vehicles → save each to a cart → select an API-served dealer →
+enter contact details → submit the complete enquiry.
 
 ## License
 
