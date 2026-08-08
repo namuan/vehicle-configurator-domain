@@ -10,7 +10,6 @@ import {
   Option,
   ConfiguratorService,
   ShowroomService,
-  DEFAULT_SHOWROOM_POLICY,
   unwrap,
   VIN,
   computeCheckDigit,

@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unused Code Tooling — vehicle-configurator-domain</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --font-body: 'DM Sans', system-ui, sans-serif;
+    --font-mono: 'Fira Code', 'SF Mono', Consolas, monospace;
+
+    --bg: #faf7f5;
+    --surface: #fffdfb;
+    --surface2: #f1ece7;
+    --border: rgba(61, 48, 40, 0.14);
+    --border-strong: rgba(61, 48, 40, 0.32);
+    --text: #3d3833;
+    --text-dim: #7d746b;
+
+    --terra: #c2410c;
+    --terra-dim: rgba(194, 65, 12, 0.10);
+    --terra-strong: #8a2f08;
+    --sage: #4d7c0f;
+    --sage-dim: rgba(77, 124, 15, 0.10);
+    --sage-strong: #36590a;
+    --amber: #b45309;
+    --amber-dim: rgba(180, 83, 9, 0.10);
+    --amber-strong: #7c3906;
+    --ink: #2f3e46;
+    --ink-dim: rgba(47, 62, 70, 0.10);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #171410;
+      --surface: #201c17;
+      --surface2: #2a251f;
+      --border: rgba(235, 220, 200, 0.13);
+      --border-strong: rgba(235, 220, 200, 0.32);
+      --text: #ece4da;
+      --text-dim: #a29588;
+
+      --terra: #e0733a;
+      --terra-dim: rgba(224, 115, 58, 0.14);
+      --terra-strong: #f0a37c;
+      --sage: #8fc04a;
+      --sage-dim: rgba(143, 192, 74, 0.14);
+      --sage-strong: #b5da83;
+      --amber: #dfa03a;
+      --amber-dim: rgba(223, 160, 58, 0.14);
+      --amber-strong: #efc98a;
+      --ink: #9fb3bd;
+      --ink-dim: rgba(159, 179, 189, 0.14);
+    }
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background-color: var(--bg);
+    background-image: radial-gradient(rgba(61, 48, 40, 0.055) 1px, transparent 1px);
+    background-size: 22px 22px;
+    color: var(--text);
+    font-family: var(--font-body);
+    padding: 48px 24px 90px;
+    min-height: 100vh;
+    overflow-wrap: break-word;
+  }
+
+  .wrap { max-width: 1040px; margin: 0 auto; }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    background: var(--ink-dim);
+    color: var(--ink);
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+
+  /* ---- hero ---- */
+  .hero { margin-bottom: 36px; }
+  .hero__tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--sage-strong);
+    margin-bottom: 14px;
+  }
+  h1 {
+    font-size: clamp(30px, 4.5vw, 44px);
+    font-weight: 700;
+    letter-spacing: -1px;
+    line-height: 1.08;
+    text-wrap: balance;
+    margin-bottom: 12px;
+  }
+  .lead {
+    font-size: 16.5px;
+    line-height: 1.65;
+    color: var(--text-dim);
+    max-width: 720px;
+    margin-bottom: 8px;
+  }
+  .lead b { color: var(--text); }
+
+  .verdict {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--sage-dim);
+    border: 1px solid var(--sage);
+    color: var(--sage-strong);
+    font-size: 13.5px;
+    font-weight: 600;
+    border-radius: 8px;
+    padding: 10px 16px;
+    margin-top: 14px;
+  }
+  .verdict .dot {
+    width: 9px; height: 9px; border-radius: 50%;
+    background: var(--sage); flex-shrink: 0;
+  }
+
+  /* ---- findings strip ---- */
+  .findings-label {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.6px;
+    color: var(--text-dim);
+    margin: 34px 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .findings-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .findings {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 14px;
+    margin-bottom: 8px;
+  }
+  .finding {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: var(--text-dim);
+  }
+  .finding__sym {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--terra-strong);
+    margin-bottom: 4px;
+  }
+  .finding__sym::before {
+    content: '';
+    display: inline-block;
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--terra);
+    margin-right: 8px;
+  }
+  .finding b { color: var(--text); }
+
+  .finding--keep { border-color: var(--sage); }
+  .finding--keep .finding__sym { color: var(--sage-strong); }
+  .finding--keep .finding__sym::before { background: var(--sage); }
+  .finding--warn .finding__sym { color: var(--amber-strong); }
+  .finding--warn .finding__sym::before { background: var(--amber); }
+  .finding--warn { border-color: var(--amber); }
+
+  /* ---- section heads ---- */
+  .sec-head { margin: 46px 0 18px; display: flex; align-items: baseline; gap: 12px; }
+  .sec-head__num {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    border: 1.5px solid var(--border-strong);
+    padding: 3px 7px;
+    color: var(--terra-strong);
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+  .sec-head h2 { font-size: 22px; font-weight: 700; letter-spacing: -0.4px; }
+  .sec-head__rule { flex: 1; height: 1px; background: var(--border); align-self: center; min-width: 20px; }
+
+  /* ---- table ---- */
+  .table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  .data-table thead { position: sticky; top: 0; z-index: 2; }
+  .data-table th {
+    background: var(--surface2);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-dim);
+    text-align: left;
+    padding: 12px 16px;
+    border-bottom: 2px solid var(--border-strong);
+    white-space: nowrap;
+  }
+  .data-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    color: var(--text);
+  }
+  .data-table td.wide { min-width: 220px; max-width: 420px; }
+  .data-table tbody tr:nth-child(even) { background: color-mix(in srgb, var(--surface2) 45%, transparent); }
+  .data-table tbody tr { transition: background 0.15s ease; }
+  .data-table tbody tr:hover { background: var(--border); }
+  .data-table tbody tr:last-child td { border-bottom: none; }
+  .data-table small { display: block; color: var(--text-dim); font-size: 11px; margin-top: 3px; }
+  .data-table td code { font-size: 11px; }
+
+  .tool-name { font-weight: 700; white-space: nowrap; }
+  .pick {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .pick--top { background: var(--sage-dim); color: var(--sage-strong); border: 1px solid var(--sage); }
+  .pick--second { background: var(--amber-dim); color: var(--amber-strong); border: 1px solid var(--amber); }
+  .pick--no { background: var(--ink-dim); color: var(--text-dim); border: 1px solid var(--border); }
+
+  /* ---- pipeline ---- */
+  .pipeline { display: flex; align-items: stretch; gap: 0; overflow-x: auto; padding-bottom: 10px; }
+  .pipeline__step {
+    min-width: 190px;
+    flex-shrink: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: var(--text-dim);
+    position: relative;
+  }
+  .pipeline__step::before {
+    content: attr(data-step);
+    position: absolute;
+    top: -9px; left: 14px;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    background: var(--bg);
+    color: var(--terra-strong);
+    padding: 0 6px;
+  }
+  .pipeline__step b { color: var(--text); font-size: 13.5px; display: block; margin-bottom: 4px; }
+  .pipeline__arrow {
+    display: flex; align-items: center;
+    color: var(--border-strong);
+    font-size: 16px;
+    padding: 0 8px;
+    flex-shrink: 0;
+  }
+
+  /* ---- commands ---- */
+  .cmd-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 14px;
+  }
+  .cmd-block__head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 16px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+  .cmd-block__body {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    line-height: 1.7;
+    padding: 14px 16px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    color: var(--text);
+  }
+  .cmd-block__body .cm { color: var(--text-dim); }
+
+  .note {
+    background: var(--amber-dim);
+    border-left: 3px solid var(--amber);
+    border-radius: 0 8px 8px 0;
+    padding: 14px 18px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text-dim);
+    margin: 18px 0;
+  }
+  .note b { color: var(--amber-strong); }
+
+  footer {
+    margin-top: 48px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--text-dim);
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  /* ---- animation ---- */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .animate { animation: fadeUp 0.4s ease-out both; animation-delay: calc(var(--i, 0) * 0.06s); }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-delay: 0ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  @media (max-width: 768px) {
+    body { padding: 28px 16px 60px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero animate">
+    <div class="hero__tag">Dead-code tooling · TypeScript · this repo</div>
+    <h1>Finding unused code in<br>vehicle-configurator-domain</h1>
+    <p class="lead" style="margin-top:10px">
+      You have <b>zero runtime dependencies</b>, no ESLint, and <code>noUnusedLocals</code> is <b>not
+      enabled</b> — so nothing is checking for dead code today. The good news: the modern toolchain
+      for this is <b>one tool + two compiler flags</b>, and it runs against your existing
+      <code>tsconfig.json</code> with no project changes.
+    </p>
+    <div class="verdict">
+      <span class="dot"></span>
+      Turn on the two free tsc flags now&nbsp;·&nbsp;run <code>npx knip</code> for everything else
+    </div>
+  </header>
+
+  <div class="findings-label animate" style="--i:1">what a manual scan of this repo already surfaces (grep, no tools installed)</div>
+
+  <div class="findings animate" style="--i:2">
+    <div class="finding">
+      <div class="finding__sym">hasPendingEvents()</div>
+      Public method on <code>AggregateRoot</code> — <b>zero call sites</b> in src, tests or demo. Not exported from <code>index.ts</code>.
+      <br><small style="color:var(--text-dim)">Genuine dead code candidate.</small>
+    </div>
+    <div class="finding finding--warn">
+      <div class="finding__sym">Money.isZero · Money.compare</div>
+      <code>isZero</code> has zero call sites. <code>compare</code> is only exercised by tests.
+      <br><small style="color:var(--text-dim)">Speculative API surface — keep or prune consciously.</small>
+    </div>
+    <div class="finding finding--warn">
+      <div class="finding__sym">minutesOfDay()</div>
+      Exported from <code>index.ts</code>, used by nothing in the repo (sibling helpers <code>startOfLocalDay</code>/<code>isoWeekday</code> are used).
+      <br><small style="color:var(--text-dim)">Public surface only — fine for a library, but verify it earns its place.</small>
+    </div>
+    <div class="finding finding--keep">
+      <div class="finding__sym">noopPublisher · startOfLocalDay</div>
+      Both look "unused" at first glance but are genuinely consumed — <code>noopPublisher</code> is the default in both services.
+      <br><small style="color:var(--text-dim)">Why you need a tool, not eyeballs.</small>
+    </div>
+  </div>
+
+  <!-- ============ THE TABLE ============ -->
+  <div class="sec-head animate" style="--i:3">
+    <span class="sec-head__num">01</span>
+    <h2>The tool landscape</h2>
+    <div class="sec-head__rule"></div>
+  </div>
+
+  <div class="table-wrap animate" style="--i:4">
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Tool</th>
+            <th>What it finds</th>
+            <th>Setup cost</th>
+            <th>Fits this repo?</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="tool-name">tsc flags<br><small><code>noUnusedLocals</code><br><code>noUnusedParameters</code></small></td>
+            <td class="wide">Unused local variables, unused parameters, unreachable code, <b>unused private class members</b> — inside files the compiler already checks</td>
+            <td>None — two lines in <code>tsconfig.json</code>, you already run <code>tsc --noEmit</code></td>
+            <td><span class="pick pick--top">do this first · free</span></td>
+          </tr>
+          <tr>
+            <td class="tool-name">knip</td>
+            <td class="wide">The all-in-one: <b>unused files, unused exports, unused/unlisted dependencies, duplicate exports</b>, config-aware entry detection</td>
+            <td><code>npx knip</code> — zero config works; one entry hint (<code>src/index.ts</code>) makes it precise</td>
+            <td><span class="pick pick--top">the default choice</span><small>actively maintained, the 2024+ standard</small></td>
+          </tr>
+          <tr>
+            <td class="tool-name">ts-prune</td>
+            <td class="wide">Unused <b>exports</b> across the project (uses the TypeScript language service)</td>
+            <td><code>npx ts-prune -p tsconfig.json</code> — zero config</td>
+            <td><span class="pick pick--second">good, narrower</span><small>export-only; will flag everything in <code>index.ts</code> — needs an ignore for library entry files</small></td>
+          </tr>
+          <tr>
+            <td class="tool-name">unimported</td>
+            <td class="wide">Unused source files and modules that are never imported anywhere</td>
+            <td><code>npx unimported</code> — zero config</td>
+            <td><span class="pick pick--no">redundant</span><small>knip covers this; fine as a second opinion</small></td>
+          </tr>
+          <tr>
+            <td class="tool-name">ESLint<br><small><code>@typescript-eslint/no-unused-vars</code></small></td>
+            <td class="wide">Unused variables/imports <b>within a file</b> (catches what tsc flags plus import hygiene); needs a full lint setup</td>
+            <td>Medium — no ESLint config exists in this repo yet</td>
+            <td><span class="pick pick--second">optional hygiene</span><small>won't see cross-file dead code — that's knip's job</small></td>
+          </tr>
+          <tr>
+            <td class="tool-name">depcheck</td>
+            <td class="wide">Unused npm <b>dependencies</b> and missing ones</td>
+            <td><code>npx depcheck</code> — zero config</td>
+            <td><span class="pick pick--no">skip here</span><small>you have 0 runtime deps and 2 devDeps — nothing to find</small></td>
+          </tr>
+          <tr>
+            <td class="tool-name">(blind spot → §04)</td>
+            <td class="wide"><b>Unused public class methods</b> — e.g. <code>hasPendingEvents()</code>. None of the tools above catch it: tsc only checks private members, ESLint only checks locals, knip/ts-prune only check exports. But <b>coverage tools do</b> — see §04 for the verified setup.</td>
+            <td>—</td>
+            <td><span class="pick pick--no">see §04</span><small>coverage-based detection works today</small></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ============ RECOMMENDATION ============ -->
+  <div class="sec-head animate" style="--i:5">
+    <span class="sec-head__num">02</span>
+    <h2>Recommended pipeline for this project</h2>
+    <div class="sec-head__rule"></div>
+  </div>
+
+  <div class="pipeline animate" style="--i:6">
+    <div class="pipeline__step" data-step="step 1">
+      <b>Enable tsc flags</b>
+      Two lines in <code>tsconfig.json</code>. Instant coverage of locals, parameters, unreachable code and unused private members. Zero new tooling.
+    </div>
+    <div class="pipeline__arrow">→</div>
+    <div class="pipeline__step" data-step="step 2">
+      <b>Run knip</b>
+      <code>npx knip</code>. Finds unused files, exports and dependencies. Point it at <code>src/index.ts</code> as the library entry so public API isn't reported as dead code.
+    </div>
+    <div class="pipeline__step" data-step="step 3">
+      <b>Review knip output</b>
+      Classify each hit: <b>real dead code</b> (delete), <b>public API surface</b> (keep, it's the library contract), <b>test-only</b> (keep if intended). This repo's <code>index.ts</code> makes this step essential.
+    </div>
+    <div class="pipeline__step" data-step="step 4">
+      <b>Optional: ESLint + CI</b>
+      Add <code>typescript-eslint</code> for import hygiene, wire knip into CI so dead code fails the build. Overkill until the codebase grows beyond ~2.5k lines.
+    </div>
+  </div>
+
+  <div class="note animate" style="--i:7">
+    <b>Library nuance.</b> This package's public surface is <code>src/index.ts</code> — everything it exports is the API contract, even if nothing in the repo imports it.
+    "Unused in repo" ≠ "dead code" for exports. The genuinely dead code is what's <b>not</b> exported and never called —
+    like <code>hasPendingEvents()</code>. Configure knip's <code>entry</code> accordingly and treat <code>index.ts</code> hits as a conscious API review, not a delete list.
+  </div>
+
+  <!-- ============ COMMANDS ============ -->
+  <div class="sec-head animate" style="--i:8">
+    <span class="sec-head__num">03</span>
+    <h2>Copy-paste commands</h2>
+    <div class="sec-head__rule"></div>
+  </div>
+
+  <div class="cmd-block animate" style="--i:9">
+    <div class="cmd-block__head">tsconfig.json — the free win</div>
+    <div class="cmd-block__body">{
+  <span class="cm">// add under "compilerOptions"</span>
+  "noUnusedLocals": true,
+  "noUnusedParameters": true
+}</div>
+  </div>
+
+  <div class="cmd-block animate" style="--i:10">
+    <div class="cmd-block__head">knip.json — library-aware config (optional; plain <code>npx knip</code> works too)</div>
+    <div class="cmd-block__body">{
+  "entry": ["src/index.ts", "demo.ts"],
+  "project": ["src/**/*.ts", "tests/**/*.ts"]
+}</div>
+  </div>
+
+  <div class="cmd-block animate" style="--i:11">
+    <div class="cmd-block__head">one-liners</div>
+    <div class="cmd-block__body">npx knip                          <span class="cm"># files · exports · deps</span>
+npx ts-prune -p tsconfig.json     <span class="cm"># unused exports only</span>
+npx unimported                    <span class="cm"># unused files (second opinion)</span>
+npx depcheck                      <span class="cm"># npm deps (not needed here)</span></div>
+  </div>
+
+  <!-- ============ 04 · VERIFIED BLIND-SPOT CLOSERS ============ -->
+  <div class="sec-head animate" style="--i:12">
+    <span class="sec-head__num">04</span>
+    <h2>Closing the blind spots — verified in this repo</h2>
+    <div class="sec-head__rule"></div>
+  </div>
+
+  <p class="lead" style="font-size:14.5px; margin-bottom:16px; max-width:760px">
+    Two tool families close the gaps knip/tsc miss, both <b>verified against this repo</b> below:
+    <b>coverage-based detection</b> (Node's built-in test coverage — zero new deps) and <b>knip's
+    entry-export audit</b> (<code>--include-entry-exports</code>).
+  </p>
+
+  <div class="table-wrap animate" style="--i:13">
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Candidate</th>
+            <th>Tool that flags it</th>
+            <th>Command</th>
+            <th>Verified result in this repo</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>hasPendingEvents()</code><br><small>public method on AggregateRoot</small></td>
+            <td><b>Coverage</b> — built-in test coverage / c8</td>
+            <td><code>node --test --experimental-test-coverage</code></td>
+            <td>✔ <code>entity.js 41-42</code> uncovered · funcs 75%</td>
+          </tr>
+          <tr>
+            <td><code>Money.isZero</code><br><small>public getter</small></td>
+            <td><b>Coverage</b></td>
+            <td><code>node --test --experimental-test-coverage</code></td>
+            <td>✔ <code>money.js 36-37</code> uncovered</td>
+          </tr>
+          <tr>
+            <td><code>minutesOfDay()</code><br><small>function re-exported from index.ts</small></td>
+            <td><b>Knip entry-export audit</b> + coverage</td>
+            <td><code>npx knip --include-entry-exports</code></td>
+            <td>✔ flagged · <code>time-slot.js 43-45</code> uncovered</td>
+          </tr>
+          <tr>
+            <td><code>Money.compare</code><br><small>used only by tests</small></td>
+            <td><b>None — and that's correct</b></td>
+            <td>—</td>
+            <td>✔ covered by tests → live code. Flagging it is a policy decision, not a tool's job.</td>
+          </tr>
+          <tr>
+            <td><code>Entity.equals()</code><br><small>bonus find — base-class method</small></td>
+            <td><b>Coverage</b></td>
+            <td><code>node --test --experimental-test-coverage</code></td>
+            <td>✔ <code>entity.js 18-19</code> uncovered — never executed</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="note animate" style="--i:14">
+    <b>Caveat — coverage flags "never executed", not "dead".</b> A method can be uncovered because it's dead
+    (<code>hasPendingEvents</code>) or because it's simply untested. The two signals together — zero call sites in the
+    source graph <i>and</i> 0% execution — make it dead. And <code>--include-entry-exports</code> on a library is an
+    <b>API audit mode</b>, not a delete list: it reports every type re-exported from <code>index.ts</code> (67 issues here,
+    mostly the public contract). Read its function hits, ignore its type hits.
+  </div>
+
+  <footer>
+    <span>vehicle-configurator-domain · dead-code tooling survey</span>
+    <span>§04 findings verified live — knip 6.31 + node --experimental-test-coverage</span>
+  </footer>
+
+</div>
+</body>
+</html>

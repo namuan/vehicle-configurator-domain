@@ -104,7 +104,7 @@ demo.ts                    # End-to-end walkthrough
 
 ## Getting started
 
-Requires **Node.js ≥ 18** (uses `node:test`).
+Requires **Node.js ≥ 22.10** (test-coverage thresholds need 22.10+).
 
 ```bash
 npm install
@@ -112,6 +112,26 @@ npm run typecheck   # strict tsc
 npm test            # build + node:test
 npm run demo        # run the end-to-end walkthrough
 ```
+
+## Quality gates
+
+Every check must pass before anything reaches the remote. Run them all with one command:
+
+```bash
+npm run verify   # typecheck → knip → test → coverage (100% enforced)
+```
+
+The **pre-push hook** runs `verify` automatically on every `git push` and aborts the push on
+any failure. Install it once per clone:
+
+```bash
+npm run hooks:install   # sets core.hooksPath to scripts/hooks
+```
+
+Emergency bypass (use deliberately, not habitually): `SKIP_VERIFY=1 git push`.
+
+As the final backstop, GitHub Actions (`.github/workflows/ci.yml`) runs all four gates on
+Node 22 and 24 for every push and pull request — so even a bypassed hook is caught remotely.
 
 ### Quick example
 

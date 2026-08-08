@@ -12,7 +12,7 @@ import type { PurchaseOrder } from './purchase-order';
 export type VehicleStatus = 'available' | 'reserved' | 'sold' | 'unavailable';
 
 /** Legal status transitions; `sold` is terminal. */
-export const ALLOWED_VEHICLE_TRANSITIONS: Readonly<
+const ALLOWED_VEHICLE_TRANSITIONS: Readonly<
   Record<VehicleStatus, readonly VehicleStatus[]>
 > = {
   available: ['reserved', 'sold', 'unavailable'],

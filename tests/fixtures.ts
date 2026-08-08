@@ -2,7 +2,7 @@ import { Money, VehicleDefinition, Option } from '../src/index';
 import type { OptionConstraint } from '../src/index';
 
 /** Constraints shared by the configurator + showroom tests. */
-export const CATALOG_CONSTRAINTS: readonly OptionConstraint[] = [
+const CATALOG_CONSTRAINTS: readonly OptionConstraint[] = [
   {
     kind: 'requires',
     when: 'PKG_TOW',

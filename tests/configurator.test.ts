@@ -12,7 +12,128 @@ import { buildAuroraSedan } from './fixtures';
 
 const vehicle = buildAuroraSedan();
 
+describe('Option validation', () => {
+  it('rejects malformed option codes', () => {
+    assert.throws(() => new Option('A', 'single char', Money.of(0), 'G'), /OPTION\.INVALID_CODE/);
+    assert.throws(() => new Option('lower', 'lowercase', Money.of(0), 'G'), /OPTION\.INVALID_CODE/);
+  });
+
+  it('rejects empty names and negative prices', () => {
+    assert.throws(() => new Option('OK_1', '   ', Money.of(0), 'G'), /OPTION\.INVALID_NAME/);
+    assert.throws(() => new Option('NEG_1', 'Negative', Money.of(-1), 'G'), /OPTION\.NEGATIVE_PRICE/);
+  });
+
+  it('compares by code', () => {
+    const a = new Option('A_1', 'a', Money.of(0), 'G');
+    const b = new Option('A_1', 'renamed', Money.of(5), 'G');
+    const c = new Option('B_1', 'c', Money.of(0), 'G');
+    assert.equal(a.equals(b), true);
+    assert.equal(a.equals(c), false);
+  });
+});
+
 describe('VehicleDefinition invariants', () => {
+  it('rejects malformed identities', () => {
+    const base = {
+      sku: 'X-1',
+      make: 'A',
+      model: 'B',
+      trim: 'C',
+      modelYear: 2025,
+      basePrice: Money.of(1),
+      optionGroups: [],
+      options: [],
+    };
+    assert.throws(() => new VehicleDefinition({ ...base, sku: 'x' }), /VEHICLE\.INVALID_SKU/);
+    assert.throws(() => new VehicleDefinition({ ...base, make: '  ' }), /VEHICLE\.INVALID_NAME/);
+    assert.throws(() => new VehicleDefinition({ ...base, model: '' }), /VEHICLE\.INVALID_NAME/);
+    assert.throws(() => new VehicleDefinition({ ...base, trim: '  ' }), /VEHICLE\.INVALID_NAME/);
+    assert.throws(() => new VehicleDefinition({ ...base, modelYear: 1899 }), /VEHICLE\.INVALID_MODEL_YEAR/);
+    assert.throws(() => new VehicleDefinition({ ...base, modelYear: 2101 }), /VEHICLE\.INVALID_MODEL_YEAR/);
+    assert.throws(() => new VehicleDefinition({ ...base, modelYear: 2025.5 }), /VEHICLE\.INVALID_MODEL_YEAR/);
+    assert.throws(() => new VehicleDefinition({ ...base, basePrice: Money.of(-1) }), /VEHICLE\.NEGATIVE_BASE_PRICE/);
+  });
+
+  it('rejects duplicate group codes', () => {
+    assert.throws(
+      () =>
+        new VehicleDefinition({
+          sku: 'X-1',
+          make: 'A',
+          model: 'B',
+          trim: 'C',
+          modelYear: 2025,
+          basePrice: Money.of(1),
+          optionGroups: [
+            { code: 'G', name: 'g1', minSelections: 1, maxSelections: 1 },
+            { code: 'G', name: 'g2', minSelections: 1, maxSelections: 1 },
+          ],
+          options: [],
+        }),
+      /VEHICLE\.DUPLICATE_GROUP/,
+    );
+  });
+
+  it('rejects invalid cardinality', () => {
+    const base = (group: { code: string; name: string; minSelections: number; maxSelections: number }) => ({
+      sku: 'X-1',
+      make: 'A',
+      model: 'B',
+      trim: 'C',
+      modelYear: 2025,
+      basePrice: Money.of(1),
+      optionGroups: [group],
+      options: [],
+    });
+    assert.throws(
+      () => new VehicleDefinition(base({ code: 'G', name: 'g', minSelections: -1, maxSelections: 1 })),
+      /VEHICLE\.INVALID_CARDINALITY/,
+    );
+    assert.throws(
+      () => new VehicleDefinition(base({ code: 'G', name: 'g', minSelections: 2, maxSelections: 1 })),
+      /VEHICLE\.INVALID_CARDINALITY/,
+    );
+    assert.throws(
+      () => new VehicleDefinition(base({ code: 'G', name: 'g', minSelections: 1.5, maxSelections: 1.5 })),
+      /VEHICLE\.INVALID_CARDINALITY/,
+    );
+    assert.throws(
+      () => new VehicleDefinition(base({ code: 'G', name: 'g', minSelections: 0, maxSelections: 1.5 })),
+      /VEHICLE\.INVALID_CARDINALITY/,
+    );
+  });
+
+  it('looks up groups, options and group membership', () => {
+    const ext = vehicle.groupByCode('EXT');
+    assert.equal(ext?.name, 'Exterior color');
+    assert.equal(vehicle.groupByCode('GHOST'), undefined);
+
+    const red = vehicle.optionByCode('EXT_RED');
+    assert.equal(red?.name, 'Red');
+    assert.equal(vehicle.optionByCode('GHOST'), undefined);
+
+    const wheels = vehicle.optionsOfGroup('WHEELS');
+    assert.deepEqual(wheels.map((o) => o.code), ['WHEEL_18', 'WHEEL_20']);
+  });
+
+  it('accepts definitions without constraints and with empty groups', () => {
+    const simple = new VehicleDefinition({
+      sku: 'X-1',
+      make: 'A',
+      model: 'B',
+      trim: 'C',
+      modelYear: 2025,
+      basePrice: Money.of(1),
+      optionGroups: [{ code: 'EMPTY', name: 'empty', minSelections: 0, maxSelections: 0 }],
+      options: [],
+    });
+    assert.equal(simple.constraints.length, 0);
+    assert.equal(simple.optionsOfGroup('EMPTY').length, 0);
+    assert.equal(simple.groupByCode('EMPTY')?.name, 'empty');
+  });
+});
+
+describe('Configuration', () => {
   it('rejects duplicate option codes', () => {
     assert.throws(
       () =>
@@ -229,6 +350,79 @@ describe('Configuration', () => {
     assert.deepEqual(snapshot.optionCodes, ['EXT_BLUE', 'WHEEL_18', 'INT_BLACK']);
     assert.equal(snapshot.total.amountCents, 4_600_000); // 45_000 + 1_000 dollars
     assert.ok(snapshot.optionCodes !== configuration.selectedOptionCodes());
+  });
+
+  it('exposes selection queries', () => {
+    const configuration = service.createConfiguration(vehicle);
+    service.selectOption(configuration, 'EXT_BLACK');
+    service.selectOption(configuration, 'WHEEL_20');
+
+    assert.deepEqual(configuration.selectedOptionCodes(), ['EXT_BLACK', 'WHEEL_20']);
+    assert.deepEqual(
+      configuration.selectedOptions().map((o) => o.code),
+      ['EXT_BLACK', 'WHEEL_20'],
+    );
+    assert.equal(configuration.hasOption('EXT_BLACK'), true);
+    assert.equal(configuration.hasOption('PKG_TOW'), false);
+    assert.equal(configuration.isFinalized, false);
+  });
+
+  it('isValid() reflects the constraint state directly', () => {
+    const configuration = service.createConfiguration(vehicle);
+    assert.equal(configuration.isValid(), false);
+    service.selectOption(configuration, 'EXT_BLACK');
+    service.selectOption(configuration, 'WHEEL_18');
+    service.selectOption(configuration, 'INT_BLACK');
+    assert.equal(configuration.isValid(), true);
+  });
+
+  it('rejects deselecting options that are not selected', () => {
+    const configuration = service.createConfiguration(vehicle);
+    const result = service.deselectOption(configuration, 'EXT_BLACK');
+    assert.ok(!result.ok);
+    if (!result.ok) assert.equal(result.error.code, 'CONFIGURATION.NOT_SELECTED');
+  });
+
+  it('rejects every mutation after finalization', () => {
+    const configuration = service.createConfiguration(vehicle);
+    service.selectOption(configuration, 'EXT_BLACK');
+    service.selectOption(configuration, 'WHEEL_18');
+    service.selectOption(configuration, 'INT_BLACK');
+    assert.ok(service.finalize(configuration).ok);
+
+    const select = service.selectOption(configuration, 'PKG_COMFORT');
+    assert.ok(!select.ok);
+    if (!select.ok) assert.equal(select.error.code, 'CONFIGURATION.FINALIZED');
+
+    const deselect = service.deselectOption(configuration, 'EXT_BLACK');
+    assert.ok(!deselect.ok);
+    if (!deselect.ok) assert.equal(deselect.error.code, 'CONFIGURATION.FINALIZED');
+  });
+
+  it('create() defaults the clock when not provided', () => {
+    const configuration = Configuration.create('cfg-clockless', vehicle);
+    const result = configuration.select('EXT_BLACK');
+    assert.ok(result.ok);
+    assert.equal(configuration.drainEvents().length, 1);
+  });
+
+  it('uses crypto.randomUUID when available for default ids', () => {
+    const svc = new ConfiguratorService();
+    const configuration = svc.createConfiguration(vehicle);
+    assert.match(configuration.id, /^[0-9a-f]{8}-[0-9a-f]{4}-/);
+  });
+
+  it('falls back to the default id factory without crypto.randomUUID', () => {
+    const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'crypto');
+    try {
+      // @ts-expect-error - temporarily removing the crypto global to exercise the fallback
+      delete globalThis.crypto;
+      const svc = new ConfiguratorService();
+      const configuration = svc.createConfiguration(vehicle);
+      assert.match(configuration.id, /^cfg_/);
+    } finally {
+      if (descriptor) Object.defineProperty(globalThis, 'crypto', descriptor);
+    }
   });
 });
 

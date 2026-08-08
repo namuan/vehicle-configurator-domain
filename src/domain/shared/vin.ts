@@ -70,7 +70,7 @@ export class VIN {
 export function computeCheckDigit(vin: string): string {
   let sum = 0;
   for (let i = 0; i < VIN_LENGTH; i++) {
-    sum += (WEIGHTS[i] ?? 0) * (TRANSLITERATION[vin[i] ?? ''] ?? 0);
+    sum += WEIGHTS[i]! * (TRANSLITERATION[vin[i]!] ?? 0);
   }
   const mod = sum % 11;
   return mod === 10 ? 'X' : String(mod);

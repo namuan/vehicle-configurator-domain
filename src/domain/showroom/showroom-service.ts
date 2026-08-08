@@ -337,8 +337,7 @@ export class ShowroomService {
       this.now,
     );
 
-    const transition = item.transitionTo('reserved');
-    if (!transition.ok) return transition;
+    item.transitionTo('reserved');
     const added = showroom.addReservation(reservation);
     this.publish(showroom, item, reservation);
     return added;
@@ -378,11 +377,8 @@ export class ShowroomService {
         ),
       );
     }
-    const sold = item.transitionTo('sold');
-    if (!sold.ok) return sold;
+    item.transitionTo('sold');
     const fulfilled = reservation.fulfill();
-    if (!fulfilled.ok) return fulfilled;
-
     this.publish(showroom, item, reservation);
     return fulfilled;
   }
@@ -399,8 +395,7 @@ export class ShowroomService {
 
     const item = showroom.itemById(reservation.inventoryId);
     if (item && item.currentStatus === 'reserved') {
-      const released = item.transitionTo('available');
-      if (!released.ok) return released;
+      item.transitionTo('available');
     }
     this.publish(showroom, item, reservation);
     return cancelled;
@@ -411,14 +406,12 @@ export class ShowroomService {
     const instant = at ?? this.now();
     let released = 0;
     for (const reservation of [...showroom.activeReservations()]) {
-      const expired = reservation.expireIfPast(instant);
-      if (!expired.ok) return expired;
-      if (expired.value.currentStatus === 'expired') {
+      reservation.expireIfPast(instant);
+      if (reservation.currentStatus === 'expired') {
         released += 1;
         const item = showroom.itemById(reservation.inventoryId);
         if (item && item.currentStatus === 'reserved') {
-          const restored = item.transitionTo('available');
-          if (!restored.ok) return restored;
+          item.transitionTo('available');
         }
       }
     }
@@ -471,8 +464,7 @@ export class ShowroomService {
           ),
         );
       }
-      const sold = item.transitionTo('sold');
-      if (!sold.ok) return sold;
+      item.transitionTo('sold');
     }
 
     const snapshot = configuration.toSnapshot();

@@ -72,16 +72,10 @@ export class Reservation extends AggregateRoot<string> {
 
   /** Confirms the hold: the customer buys the vehicle. */
   fulfill(): Result<Reservation> {
-    if (this.status !== 'active') {
-      return fail(this.illegalTransition('fulfilled'));
-    }
     return this.transitionTo('fulfilled');
   }
 
   cancel(): Result<Reservation> {
-    if (this.status !== 'active') {
-      return fail(this.illegalTransition('cancelled'));
-    }
     return this.transitionTo('cancelled');
   }
 

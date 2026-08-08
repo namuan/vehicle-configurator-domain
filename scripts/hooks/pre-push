@@ -1,0 +1,27 @@
+#!/bin/sh
+# Pre-push quality gate: runs the full verification suite before any push.
+# Installed via `npm run hooks:install` (sets core.hooksPath to scripts/hooks).
+#
+# Escape hatch for emergency pushes that bypass gates on purpose:
+#   SKIP_VERIFY=1 git push
+#
+# Exits non-zero when any gate fails, which aborts the push.
+
+if [ "$SKIP_VERIFY" = "1" ]; then
+  echo "SKIP_VERIFY=1 set — bypassing quality gates for this push"
+  exit 0
+fi
+
+echo "── Running quality gates before push ─────────────────────────────"
+echo "  typecheck → knip → test → coverage (all must pass)"
+echo "  (override with SKIP_VERIFY=1 git push)"
+echo "───────────────────────────────────────────────────────────────────"
+
+if ! npm run verify; then
+  echo ""
+  echo "✗ Quality gates failed — push aborted."
+  echo "  Fix the reported issues, or set SKIP_VERIFY=1 to push anyway."
+  exit 1
+fi
+
+echo "✓ All quality gates passed"
